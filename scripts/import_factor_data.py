@@ -220,11 +220,16 @@ def main():
         print("  与客户端 .day 抽样比对：%d 只，不一致 %d，缺文件 %d"
               % (chk["checked"], chk["diff"], chk["missing"]))
 
+    if args.no_check:
+        level = "ok" if len(fails) == 0 else "warn"
+    else:
+        level = "ok" if (len(fails) == 0 and chk["diff"] == 0 and chk["checked"] > 0) else "warn"
     rep = {"generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
            "pool": len(pool), "ok": len(results), "fail": len(fails),
            "with_events": with_events, "total_events": total_events,
            "latest_date": latest, "fails": fails[:20], "day_check": chk,
-           "level": "ok" if (len(fails) == 0 and chk["diff"] == 0 and chk["checked"] > 0) else "warn"}
+           "check_mode": "api_only" if args.no_check else "qmt_sample",
+           "level": level}
     with open(REPORT, "w", encoding="utf-8") as f:
         json.dump(rep, f, ensure_ascii=False, indent=1)
     print("  -> %s" % REPORT)
