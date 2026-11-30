@@ -225,6 +225,8 @@ msg = "新进买区%d 退出买区%d 新进卖区%d" % (
     len(changes.get("new_buy", [])), len(changes.get("left_buy", [])), len(changes.get("new_sell", [])))
 print("快照", TODAY, "变化", "基线" if changes["baseline"] else msg)
 
+os.makedirs(os.path.join(BASE, "data/pattern"), exist_ok=True)
+os.makedirs(os.path.join(BASE, "reports"), exist_ok=True)
 with open(os.path.join(BASE, "data/pattern/pattern.json"), "w", encoding="utf-8") as f:
     json.dump(dict(updated=time.strftime("%Y-%m-%d %H:%M:%S"), universe=len(metas),
                    counts={a: sum(1 for x in out if x["arch"] == a) for a in
@@ -240,3 +242,4 @@ buy = [x for x in out if x["arch"] == "箱体型" and x["signal"] == "买入区"
 rest = [x for x in out if x["arch"] == "箱体型" and x["signal"] == "偏下沿·可小仓"]
 print("今日买入区", len(buy), [(x["name"], x["code"]) for x in buy[:10]])
 print("偏下沿", len(rest))
+
