@@ -134,12 +134,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           touch docs/.nojekyll
           git add -A docs 看板.html
+          # 上游抓取脚本会改写已入库的因子/ETF/指数快照，必须一并 stage，
+          # 否则 rebase 会因 unstaged changes 中止；-u 只动已跟踪文件，不会把大 DB 入库。
+          git add -u
           if git diff --cached --quiet; then
             echo "No dashboard changes"
           else
-            git commit -m "chore: refresh dashboard $(date -u +%Y-%m-%d)"
+            git commit -m "chore: refresh dashboard and data $(date -u +%Y-%m-%d)"
             git fetch origin main
-            if ! git rebase origin/main; then
+            if ! git -c rebase.autoStash=true rebase origin/main; then
               git rebase --abort
               echo "::error::dashboard rebase conflict; manual review required"
               exit 1
