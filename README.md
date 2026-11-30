@@ -49,6 +49,14 @@
 
 静态版：先运行 `python scripts\build_dashboard.py` 生成 `看板.html`，再双击打开；实时版运行 `看板_实时.bat` 或 `python scripts/dashboard_server.py`（默认 `127.0.0.1:8765`，端口占用会自动 +1）。
 
+### 看板预览（白底版）
+
+<p align="center">
+  <img src="docs/dashboard.jpg" alt="A 股低风险量化看板（白底版）" width="760">
+</p>
+
+> 截图来自本机真实数据；仓库不包含数据库，按“快速开始”取数后可复现同样的面板。
+
 ---
 
 ## 快速开始
@@ -112,8 +120,6 @@ python scripts\build_dashboard.py --open
 ```
 a-share-low-risk-quant/
 ├─ scripts/                 数据接入、信号、回测、扫描、看板
-│  ├─ dashboard_template.html  白底看板模板（build_dashboard.py 读取）
-│  └─ build_dashboard.py       把模板 + 实时 JSON 拼成 看板.html
 ├─ quant/                   策略与回测核心（配置、成本、关卡、风控）
 │  ├─ config.py             账户约束 / 关卡 / 成本 / 路径
 │  ├─ loader.py             .day/.min/.mn5 解析 + CSV
