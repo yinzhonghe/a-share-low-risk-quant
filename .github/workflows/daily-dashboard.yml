@@ -67,8 +67,13 @@ jobs:
         timeout-minutes: 15
         run: python scripts/import_factor_data.py --workers 4 --no-check
 
+      - name: Cool down before P1 requests
+        run: sleep 60
+
       - name: Fetch ADV / ETF / index data
-        run: python scripts/import_p1_data.py
+        continue-on-error: true
+        run: |
+          python scripts/import_p1_data.py || (echo "P1 retry after 60s"; sleep 60; python scripts/import_p1_data.py)
 
       - name: Fetch announcements / block trades / IPO / repo
         continue-on-error: true
