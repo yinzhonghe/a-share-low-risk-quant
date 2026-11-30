@@ -133,7 +133,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           touch docs/.nojekyll
-          git add -A docs
+          git add -A docs 看板.html
           if git diff --cached --quiet; then
             echo "No dashboard changes"
           else
