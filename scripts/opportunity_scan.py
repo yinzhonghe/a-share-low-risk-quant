@@ -11,7 +11,7 @@ import sqlite3, json, os, time
 from datetime import date, datetime
 
 BASE = os.environ.get("QUANT_HOME") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TODAY = 20261127
+TODAY = int(date.today().strftime("%Y%m%d"))
 
 con_cb = sqlite3.connect(os.path.join(BASE, "data/cb/cb.db"))
 con_st = sqlite3.connect(os.path.join(BASE, "data/stock/stock.db"))
@@ -48,7 +48,8 @@ for code, name, rating, scale, tp, scode, sname, expire, delist, redeem in live:
     # 到期
     if expire:
         y, m, d = int(expire[:4]), int(expire[5:7]), int(expire[8:10])
-        months = (y - 2026) * 12 + (m - 11) + (d - 27) / 30
+        today = date.today()
+        months = (y - today.year) * 12 + (m - today.month) + (d - today.day) / 30
         if 0 < months <= 12:
             rows_exp.append(dict(code=code, name=name, expire=expire,
                                  months=round(months, 1), price=round(cb_close, 2),
