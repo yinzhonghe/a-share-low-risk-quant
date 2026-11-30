@@ -40,6 +40,16 @@ jobs:
       - name: Prepare output directories
         run: mkdir -p data reports
 
+      - name: Restore data cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data
+            reports
+          key: quant-data-v1-${{ github.run_date }}
+          restore-keys: |
+            quant-data-v1-
+
       - name: Fetch convertible-bond list and daily bars
         run: python scripts/import_cb_data.py --workers 4
 
@@ -48,6 +58,9 @@ jobs:
 
       - name: Fetch underlying stock daily bars
         run: python scripts/import_stock_daily.py --workers 4
+
+      - name: Cool down before factor requests
+        run: sleep 60
 
       - name: Fetch adjustment factors
         continue-on-error: true
