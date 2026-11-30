@@ -47,23 +47,27 @@ def secid(code):
     return ("1." if code.startswith(("6", "9")) else "0.") + code
 
 
-def kline(code, fqt, retries=3):
-    """返回 [(yyyymmdd, close)]，按日期升序"""
-    url = "https://push2his.eastmoney.com/api/qt/stock/kline/get?" + urllib.parse.urlencode({
-        "secid": secid(code), "fields1": "f1",
-        "fields2": "f51,f53", "klt": 101, "fqt": fqt,
-        "beg": CFG["beg"], "end": "20500101", "lmt": 0})
-    for i in range(retries):
-        try:
-            req = urllib.request.Request(url, headers=UA)
-            d = json.loads(urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore"))
-            rows = []
-            for line in ((d.get("data") or {}).get("klines") or []):
-                p = line.split(",")
-                rows.append((int(p[0].replace("-", ""), 10), float(p[1])))
-            return rows
-        except Exception:
-            time.sleep(0.7 * (i + 1))
+def kline(code, fqt, retries=2):
+    """返回 [(yyyymmdd, close)]，按日期升序；东财双通道轮换。"""
+    last = None
+    for host in ("push2his.eastmoney.com", "push2.eastmoney.com"):
+        url = "https://%s/api/qt/stock/kline/get?" % host + urllib.parse.urlencode({
+            "secid": secid(code), "fields1": "f1",
+            "fields2": "f51,f53", "klt": 101, "fqt": fqt,
+            "beg": CFG["beg"], "end": "20500101", "lmt": 0})
+        for i in range(retries):
+            try:
+                req = urllib.request.Request(url, headers=UA)
+                d = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8", "ignore"))
+                rows = []
+                for line in ((d.get("data") or {}).get("klines") or []):
+                    p = line.split(",")
+                    rows.append((int(p[0].replace("-", ""), 10), float(p[1])))
+                if rows:
+                    return rows
+            except Exception as e:
+                last = e
+                time.sleep(0.5 * (i + 1))
     return []
 
 
