@@ -63,7 +63,7 @@
 
 ## 快速开始
 
-环境：Windows + Python 3.10+（脚本主要面向 Windows，路径已做兼容处理）。
+环境：Windows / macOS / Linux + Python 3.10+（完整 QMT `.day` 校验仍只支持本机 Windows 客户端）。
 
 ```powershell
 git clone https://github.com/yinzhonghe/a-share-low-risk-quant.git
@@ -84,6 +84,19 @@ python scripts\build_dashboard.py --open
 ```
 
 > 没有数据时，看板会显示"数据未接入"而不是报错；这是刻意设计，避免用假数据填满面板。
+
+---
+
+## 自动更新（GitHub Actions）
+
+`.github/workflows/daily-dashboard.yml` 已接入：
+
+- **每个交易日 18:30（北京时间）** 自动拉取公开数据、重算信号/机会/事件，并重建 `docs/index.html`；
+- 也可在仓库 **Actions → daily-dashboard → Run workflow** 手动触发；
+- 只提交 `docs/index.html` 和 `docs/.nojekyll`，数据库和原始报告留在 runner，不进入仓库；
+- 云端没有本机 QMT `.day` 文件，数据校验改用转债库校验 + 正股导入报告兜底；完整 QMT 校验仍只在本机跑。
+
+> GitHub Actions 的定时任务可能延迟几分钟到十几分钟；它不是实时行情系统。需要 5 秒刷新时，仍用本机 `dashboard_server.py`。
 
 ---
 
