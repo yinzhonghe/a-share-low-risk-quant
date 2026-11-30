@@ -221,8 +221,9 @@ if prev:
     changes["moves"] = sorted(moves, key=lambda x: -abs(x["d"]))[:8]
 
 json.dump(snap, open(os.path.join(HIST, TODAY + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
-print("快照", TODAY, "变化", "基线" if changes["baseline"] else
-      "新进买区%d 退出买区%d 新进卖区%d" % (len(changes.get("new_buy", [])), len(changes.get("left_buy", [])), len(changes.get("new_sell", [])))
+msg = "新进买区%d 退出买区%d 新进卖区%d" % (
+    len(changes.get("new_buy", [])), len(changes.get("left_buy", [])), len(changes.get("new_sell", [])))
+print("快照", TODAY, "变化", "基线" if changes["baseline"] else msg)
 
 with open(os.path.join(BASE, "data/pattern/pattern.json"), "w", encoding="utf-8") as f:
     json.dump(dict(updated=time.strftime("%Y-%m-%d %H:%M:%S"), universe=len(metas),
