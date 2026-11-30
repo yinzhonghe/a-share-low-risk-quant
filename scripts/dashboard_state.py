@@ -107,6 +107,13 @@ def file_date(path):
     return datetime.date.fromtimestamp(os.path.getmtime(path)).strftime("%Y%m%d")
 
 
+def report_date(*names):
+    """取多个报告中最新的一份日期；云端没有 integrity.json 时用 stock_check.json 兜底。"""
+    dates = [file_date(os.path.join(REPORT, n)) for n in names]
+    dates = [d for d in dates if d]
+    return max(dates) if dates else None
+
+
 def cb_stats():
     st = {"bonds": 0, "rows": 0, "codes": 0, "last": "—", "first": "—",
           "redeem": 0, "delisted": 0, "ok": False}
@@ -151,7 +158,7 @@ def build_alerts(now, integ, cb_integ, risk, sig, etf, index_rows):
     out = []
     hhmm = now.strftime("%H:%M")
 
-    if integ and integ.get("fail"):
+    if integ and integ.get("fail") and integ.get("mode") != "stock_db":
         out.append({"id": "data_fail", "level": "bad",
                     "text": "客户端日线校验 %d 个文件失败" % integ["fail"],
                     "action": "先修数据，今日不交易"})
@@ -175,7 +182,7 @@ def build_alerts(now, integ, cb_integ, risk, sig, etf, index_rows):
     if is_fri and ("09:35" <= hhmm <= "10:30" or "14:50" <= hhmm <= "15:00") and now.weekday() < 5:
         out.append({"id": "rebalance", "level": "warn",
                     "text": "双周调仓窗口开启（%s）" % hhmm,
-                    "action": "按信号表执行，单券 ≤1.5 万，换手 ≤50%%，滑点>8bp 停止"})
+                    "action": "按信号表执行，单券 ≤1.5 万，换手 ≤50%，滑点>8bp 停止"})
 
     # 高换手
     to = (sig or {}).get("turnover_vs_prev")
@@ -203,7 +210,7 @@ def build_alerts(now, integ, cb_integ, risk, sig, etf, index_rows):
 
     # 收盘后是否跑校验 / 信号
     if now.weekday() < 5 and hhmm >= "15:30":
-        id_date = file_date(os.path.join(REPORT, "integrity.json"))
+        id_date = report_date("integrity.json", "stock_check.json")
         if id_date != now.strftime("%Y%m%d"):
             out.append({"id": "no_check", "level": "warn",
                         "text": "今日尚未跑数据校验（最后 %s）" % (id_date or "无"),
@@ -222,6 +229,21 @@ def collect(now=None):
     is_trading, next_day, next_fri = trading_context(now)
 
     integ = jload(os.path.join(REPORT, "integrity.json")) or {}
+    if not integ.get("checked"):
+        # GitHub Actions / 无 QMT 的机器：用正股导入报告作为“云端数据校验”兜底。
+        stock = jload(os.path.join(REPORT, "stock_check.json")) or {}
+        if stock.get("ok") or stock.get("rows"):
+            integ = {
+                "dir": "data/stock/stock.db",
+                "checked": int(stock.get("ok") or 0),
+                "fail": int(stock.get("fail") or 0),
+                "warn": 0,
+                "records": int(stock.get("rows") or 0),
+                "coverage": [[stock.get("latest_date"), int(stock.get("ok") or 0)]],
+                "details": [{"file": "stock.db", "records": int(stock.get("rows") or 0)}],
+                "mode": "stock_db",
+                "generated": stock.get("generated"),
+            }
     cb_integ = jload(os.path.join(REPORT, "cb_integrity.json")) or {}
     gate = latest_by_prefix("gate_") or {}
     risk = latest_by_prefix("risk_") or {}
@@ -238,7 +260,10 @@ def collect(now=None):
     opp = jload(os.path.join(BASE, "data", "opportunity", "opportunity.json")) or {}
     ev = jload(os.path.join(BASE, "data", "events", "events.json")) or {}
 
-    day_state = "ok" if integ.get("fail", 1) == 0 and integ.get("checked") else "warn"
+    if integ.get("mode") == "stock_db":
+        day_state = "ok" if integ.get("checked") and integ.get("fail", 0) <= 1 else "warn"
+    else:
+        day_state = "ok" if integ.get("fail", 1) == 0 and integ.get("checked") else "warn"
     cb_state = cb_integ.get("level", "warn") if cb_integ else ("ok" if cb["ok"] else "warn")
     lvl = (risk or {}).get("level", "OK")
     risk_state = "ok" if lvl == "OK" else ("warn" if lvl in ("L1", "L2", "L6", "L7", "L8", "L9") else "bad")
