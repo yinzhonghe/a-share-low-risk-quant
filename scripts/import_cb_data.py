@@ -54,17 +54,37 @@ def http_json(url, timeout=40, retries=3):
 
 
 def fetch_list():
-    url = "https://datacenter-web.eastmoney.com/api/data/v1/get?" + urllib.parse.urlencode({
-        "reportName": "RPT_BOND_CB_LIST", "columns": "ALL",
-        "pageNumber": 1, "pageSize": 500,
-        "sortColumns": "PUBLIC_START_DATE", "sortTypes": -1,
-        "source": "WEB", "client": "WEB"})
-    first = http_json(url)
+    hosts = ("datacenter-web.eastmoney.com", "datacenter.eastmoney.com")
+    base = None
+    first = None
+    for host in hosts:
+        base = "https://%s/api/data/v1/get?" % host + urllib.parse.urlencode({
+            "reportName": "RPT_BOND_CB_LIST", "columns": "ALL",
+            "pageNumber": 1, "pageSize": 500,
+            "sortColumns": "PUBLIC_START_DATE", "sortTypes": -1,
+            "source": "WEB", "client": "WEB"})
+        try:
+            first = http_json(base)
+            break
+        except Exception:
+            continue
+    if not first:
+        raise RuntimeError("CB list 所有通道均失败")
     pages = (first.get("result") or {}).get("pages", 1)
     rows = list((first.get("result") or {}).get("data") or [])
     for p in range(2, pages + 1):
-        u = url.replace("pageNumber=1", "pageNumber=%d" % p)
-        d = http_json(u)
+        u = base.replace("pageNumber=1", "pageNumber=%d" % p)
+        try:
+            d = http_json(u)
+        except Exception:
+            # 当前域名翻页失败时切到备用域名
+            alt = hosts[1] if "datacenter-web" in base else hosts[0]
+            u = ("https://%s/api/data/v1/get?" % alt) + urllib.parse.urlencode({
+                "reportName": "RPT_BOND_CB_LIST", "columns": "ALL",
+                "pageNumber": p, "pageSize": 500,
+                "sortColumns": "PUBLIC_START_DATE", "sortTypes": -1,
+                "source": "WEB", "client": "WEB"})
+            d = http_json(u)
         rows += list((d.get("result") or {}).get("data") or [])
     return rows
 
