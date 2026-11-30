@@ -5,11 +5,11 @@ from datetime import date, timedelta
 
 BASE = os.environ.get("QUANT_HOME") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TODAY = date.today()
-con = sqlite3.connect(BASE + r"\data\events\ann.db")
+con = sqlite3.connect(os.path.join(BASE, "data", "events", "ann.db"))
 con.row_factory = sqlite3.Row
-cb = sqlite3.connect(BASE + r"\data\cb\cb.db")
+cb = sqlite3.connect(os.path.join(BASE, "data", "cb", "cb.db"))
 cb.row_factory = sqlite3.Row
-st = sqlite3.connect(BASE + r"\data\stock\stock.db")
+st = sqlite3.connect(os.path.join(BASE, "data", "stock", "stock.db"))
 st.row_factory = sqlite3.Row
 
 def is_a(code):
@@ -68,7 +68,7 @@ yaoyue = [dict(r) for r in rows("要约", 45, 30) if is_a(r["code"])]
 merge = [dict(r) for r in rows("合并", 45, 30) if is_a(r["code"])]
 
 # ---- 大宗折价 ----
-bc = sqlite3.connect(BASE + r"\data\events\block.db")
+bc = sqlite3.connect(os.path.join(BASE, "data", "events", "block.db"))
 bc.row_factory = sqlite3.Row
 bcut = (TODAY - timedelta(days=10)).strftime("%Y-%m-%d")
 block = []
@@ -98,14 +98,14 @@ except Exception as e:
     print("IPO 失败", str(e)[:80])
 
 # ---- 期货 carry / 逆回购 ----
-carry = json.load(open(BASE + r"\data\futures\carry.json", encoding="utf-8"))
-repo = json.load(open(BASE + r"\data\macro\repo.json", encoding="utf-8"))
+carry = json.load(open(os.path.join(BASE, "data", "futures", "carry.json"), encoding="utf-8"))
+repo = json.load(open(os.path.join(BASE, "data", "macro", "repo.json"), encoding="utf-8"))
 repo_last = {k: (v[-1].split(",") if v else None) for k, v in repo.items()}
 
 # ---- 分红除权（未来 10 天）----
 div_up = []
 try:
-    dv = sqlite3.connect(BASE + r"\data\events\div.db")
+    dv = sqlite3.connect(os.path.join(BASE, "data", "events", "div.db"))
     dv.row_factory = sqlite3.Row
     end = (TODAY + timedelta(days=10)).strftime("%Y-%m-%d")
     for r in dv.execute("SELECT code,name,ex_date,pretax FROM div WHERE ex_date>=? AND ex_date<=? ORDER BY ex_date",
@@ -144,10 +144,12 @@ out = {
         ["融券券源", "不可接", "无公开接口，券商 App 内数据"],
     ],
 }
-os.makedirs(BASE + r"\data\events", exist_ok=True)
-json.dump(out, open(BASE + r"\data\events\events.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+os.makedirs(os.path.join(BASE, "data", "events"), exist_ok=True)
+json.dump(out, open(os.path.join(BASE, "data", "events", "events.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("下修", len(xiaxiu), "要约", len(yaoyue), "合并", len(merge), "大宗", len(block), "打新", len(ipo))
 print("示例下修:", [(x["stock_name"], x.get("cb_name"), x["status"]) for x in xiaxiu[:5]])
 print("示例大宗:", block[:3])
 print("carry:", out["carry_top"][:3])
 print("repo:", repo_last)
+
+
