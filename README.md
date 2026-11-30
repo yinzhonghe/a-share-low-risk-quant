@@ -47,7 +47,7 @@
 - **回测**：收益、回撤、成本、过关判定；
 - **规律 / 机会 / 稀有 / 事件**：每个面板都有"小白读法 + 举例"。
 
-静态版直接双击 `看板.html`；实时版运行 `看板_实时.bat` 或 `python scripts/dashboard_server.py`（默认 `127.0.0.1:8765`，端口占用会自动 +1）。
+静态版：先运行 `python scripts\build_dashboard.py` 生成 `看板.html`，再双击打开；实时版运行 `看板_实时.bat` 或 `python scripts/dashboard_server.py`（默认 `127.0.0.1:8765`，端口占用会自动 +1）。
 
 ---
 
@@ -112,6 +112,8 @@ python scripts\build_dashboard.py --open
 ```
 a-share-low-risk-quant/
 ├─ scripts/                 数据接入、信号、回测、扫描、看板
+│  ├─ dashboard_template.html  白底看板模板（build_dashboard.py 读取）
+│  └─ build_dashboard.py       把模板 + 实时 JSON 拼成 看板.html
 ├─ quant/                   策略与回测核心（配置、成本、关卡、风控）
 │  ├─ config.py             账户约束 / 关卡 / 成本 / 路径
 │  ├─ loader.py             .day/.min/.mn5 解析 + CSV
@@ -120,7 +122,7 @@ a-share-low-risk-quant/
 │  ├─ gate_report.py        单策略过关判定
 │  └─ risk_monitor.py       组合回撤与停机线
 ├─ tests/smoke_test.py      端到端冒烟测试
-├─ 看板.html                静态看板（可直接打开）
+├─ 看板.html                静态看板（由 build_dashboard.py 生成）
 ├─ 看板.bat / 看板_实时.bat  Windows 启动脚本
 ├─ 路线图.md                工程路线与阶段关卡
 ├─ 低风险机会地图.md         15 类机会 + 稀有窗口 + 事件雷达口径
