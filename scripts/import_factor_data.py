@@ -2,9 +2,13 @@
 """
 import_factor_data.py — P1-4 复权因子（后复权 / 不复权）
 
-对可转债正股池（cb_info.convert_code 去重），用东财 fqt=0（不复权）与 fqt=2（后复权）
+对可转债正股池（cb_info.convert_code 去重），用东财 fqt=2（后复权）日线作分子，
+分母优先复用当日已入库的 stock.db 不复权收盘（缺数据时才回退东财 fqt=0），
 两条日线对齐相除得到逐日复权因子，只保留"因子发生变化"的日子（除权除息事件）；
 同时抽样与客户端 .day 的不复权收盘逐条比对。
+
+双通道设计：分母走本地库，东财请求量直接减半；东财自身仍是
+push2his → push2 双域名轮换，任一域名取不到才判失败。
 
 输出:
   data/factor/factor.db        factor_event(code,date,factor) / factor_meta
@@ -33,6 +37,7 @@ sys.path.insert(0, BASE)
 from quant.loader import read_day          # noqa: E402
 
 CB_DB = os.path.join(BASE, "data", "cb", "cb.db")
+STOCK_DB = os.path.join(BASE, "data", "stock", "stock.db")
 OUT_DIR = os.path.join(BASE, "data", "factor")
 DB = os.path.join(OUT_DIR, "factor.db")
 CSV_OUT = os.path.join(OUT_DIR, "factor_summary.csv")
@@ -71,8 +76,27 @@ def kline(code, fqt, retries=2):
     return []
 
 
+def raw_from_stock_db(code):
+    """复权因子的分母（不复权收盘）直接复用当日刚入库的正股日线，省掉一半东财请求。"""
+    if not os.path.exists(STOCK_DB):
+        return []
+    try:
+        conn = sqlite3.connect("file:%s?mode=ro" % STOCK_DB.replace("\\", "/"), uri=True)
+        rows = conn.execute(
+            "SELECT date, close FROM stock_day WHERE code=? AND close>0 ORDER BY date", (code,)
+        ).fetchall()
+        conn.close()
+        return [(int(d), float(c)) for d, c in rows]
+    except Exception:
+        return []
+
+
 def one_stock(code, name):
-    raw = kline(code, 0)
+    raw = raw_from_stock_db(code)
+    raw_src = "stock_db"
+    if len(raw) < 30:                  # 停牌/新股/当日抓取失败时，仍回退东财不复权
+        raw = kline(code, 0)
+        raw_src = "eastmoney"
     hfq = kline(code, 2)
     if not raw or not hfq:
         return None
@@ -107,6 +131,7 @@ def one_stock(code, name):
         prev = r
 
     return {"code": code, "name": name, "raw_bars": len(raw), "hfq_bars": len(hfq),
+            "raw_source": raw_src,
             "first": ratios[0][0], "last": ratios[-1][0], "events": events,
             "latest": round(cum, 4)}
 
@@ -242,6 +267,7 @@ def main():
 
     with_events = sum(1 for r in results if len(r["events"]) > 1)
     total_events = sum(max(0, len(r["events"]) - 1) for r in results)
+    raw_db = sum(1 for r in results if r["raw_source"] == "stock_db")
     latest = max((r["last"] or 0) for r in results) if results else 0
 
     with open(CSV_OUT, "w", encoding="utf-8-sig", newline="") as f:
@@ -254,6 +280,8 @@ def main():
     print("-" * 62)
     print("正股覆盖 %d 只（失败 %d）| 有除权事件 %d 只 | 事件合计 %d 条 | 最新日期 %s"
           % (len(results), len(fails), with_events, total_events, latest))
+    print("  不复权分母来源：本地 stock.db %d 只 / 东财兜底 %d 只"
+          % (raw_db, len(results) - raw_db))
     print("  -> %s" % DB)
     print("  -> %s" % CSV_OUT)
 
@@ -271,6 +299,7 @@ def main():
            "pool": len(pool), "ok": len(results), "fail": len(fails),
            "with_events": with_events, "total_events": total_events,
            "latest_date": latest, "fails": fails[:20], "day_check": chk,
+           "raw_source": {"stock_db": raw_db, "eastmoney": len(results) - raw_db},
            "check_mode": "api_only" if args.no_check else "qmt_sample",
            "level": level}
     with open(REPORT, "w", encoding="utf-8") as f:

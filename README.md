@@ -36,7 +36,7 @@
 | 双低信号 | `scripts/gen_cb_signal.py` | 价格 + 溢价率，过滤强赎/评级/规模 |
 | 真实回测 | `scripts/backtest_cb_real.py` | 用真实日线、真实成本回测双低轮动 |
 | 机会扫描 | `scripts/opportunity_scan.py` | 强赎进度、转股折价、临期、ETF 折溢价 |
-| 稀有窗口 | `scripts/rare_window_scan.py` | 回售触发、到期赎回、强赎折价、历史检验 |
+| 稀有窗口 | `scripts/rare_window_scan.py` | 强赎折价、到期赎回、回售触发、条款博弈 |
 | 规律识别 | `scripts/detect_pattern.py` | 箱体/趋势/事件型分类 + 事件研究 |
 | 事件雷达 | `scripts/import_market_events.py`、`scripts/scan_events.py` | 公告、大宗、打新、逆回购、分红、期货 carry |
 | 看板 | `scripts/build_dashboard.py`、`scripts/dashboard_server.py` | 静态单文件 + 5 秒轮询实时版 |
@@ -49,7 +49,7 @@
 - **回测**：收益、回撤、成本、过关判定；
 - **规律 / 机会 / 稀有 / 事件**：每个面板都有"小白读法 + 举例"。
 
-静态版：先运行 `python scripts\build_dashboard.py` 生成 `看板.html`，再双击打开；实时版运行 `看板_实时.bat` 或 `python scripts/dashboard_server.py`（默认 `127.0.0.1:8765`，端口占用会自动 +1）。
+静态版：先运行 `python scripts\build_dashboard.py` 生成 `看板.html`，再双击打开；实时版运行 `看板_实时.bat` 或 `python scripts\dashboard_server.py`（默认 `127.0.0.1:8765`，端口占用会自动 +1）。
 
 ### 看板预览（白底版）
 
@@ -93,7 +93,7 @@ python scripts\build_dashboard.py --open
 
 - **每个交易日 18:30（北京时间）** 自动拉取公开数据、重算信号/机会/事件，并重建 `docs/index.html`；
 - 也可在仓库 **Actions → daily-dashboard → Run workflow** 手动触发；
-- 只提交 `docs/index.html` 和 `docs/.nojekyll`；大数据库和原始报告留在 runner，仓库只保留小体积 seed（因子库/ETF/指数）用于接口失败时兜底；
+- 提交 `docs/index.html`、`docs/.nojekyll`，以及仓库内已跟踪的小体积数据快照（因子库/ETF/指数）；大数据库和原始报告留在 runner，仓库只保留小体积 seed 用于接口失败时兜底；
 - 云端没有本机 QMT `.day` 文件，数据校验改用转债库校验 + 正股导入报告兜底；完整 QMT 校验仍只在本机跑。
 
 ### 数据通道与容错
@@ -103,7 +103,7 @@ python scripts\build_dashboard.py --open
 - 转债列表：`datacenter-web.eastmoney.com` → `datacenter.eastmoney.com` 双域名；转债 K 线东财失败自动回退新浪；
 - 正股日线：`push2his.eastmoney.com` → `push2.eastmoney.com` 双域名，仍失败回退新浪不复权日线；
 - 指数：东财双域名，失败回退新浪指数日线；
-- 因子：东财失败且现有 `factor.db` 覆盖足够时保留旧库并标 `stale`；仓库 seed + Actions cache 作为最后兜底；
+- 因子：不复权分母直接复用当日已入库的 `data/stock/stock.db`，东财请求量减半；后复权分子仍走东财双域名轮换。东财整体失败且现有 `factor.db` 覆盖足够时保留旧库并标 `stale`；仓库 seed + Actions cache 作为最后兜底；
 - ETF/ADV：东财为主，失败时保留仓库 seed / 上次结果，页面标注数据日期。
 
 > GitHub Actions 的定时任务可能延迟几分钟到十几分钟；它不是实时行情系统。需要 5 秒刷新时，仍用本机 `dashboard_server.py`。

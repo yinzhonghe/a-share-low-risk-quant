@@ -67,8 +67,8 @@ jobs:
 
       - name: Fetch adjustment factors
         continue-on-error: true
-        timeout-minutes: 15
-        run: python scripts/import_factor_data.py --workers 4 --no-check
+        timeout-minutes: 25
+        run: python scripts/import_factor_data.py --workers 8 --no-check
 
       - name: Cool down before P1 requests
         run: sleep 60
