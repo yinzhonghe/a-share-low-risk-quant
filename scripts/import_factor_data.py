@@ -143,6 +143,28 @@ def check_day_sample(results, n=20):
     return {"checked": checked, "diff": diff, "missing": missing, "details": details[:10]}
 
 
+def existing_stats():
+    """读取现有 factor.db 的覆盖情况；用于上游限流时保留旧数据。"""
+    if not os.path.exists(DB):
+        return None
+    try:
+        conn = sqlite3.connect(DB)
+        n = conn.execute("SELECT COUNT(*) FROM factor_meta").fetchone()[0]
+        with_events = conn.execute("SELECT COUNT(*) FROM factor_meta WHERE events>0").fetchone()[0]
+        total_events = conn.execute("SELECT COALESCE(SUM(events),0) FROM factor_meta").fetchone()[0]
+        latest = conn.execute("SELECT COALESCE(MAX(last_date),0) FROM factor_meta").fetchone()[0]
+        conn.close()
+        return {"ok": n, "with_events": with_events, "total_events": total_events, "latest": latest}
+    except Exception:
+        return None
+
+
+def write_report(rep):
+    os.makedirs(os.path.dirname(REPORT), exist_ok=True)
+    with open(REPORT, "w", encoding="utf-8") as f:
+        json.dump(rep, f, ensure_ascii=False, indent=2)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
@@ -176,8 +198,24 @@ def main():
             if done % 100 == 0:
                 print("  ... %d/%d  成功 %d  失败 %d" % (done, len(pool), len(results), len(fails)))
 
+    keep = existing_stats() if len(results) < int(len(pool) * 0.8) else None
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
+    if keep and keep["ok"]:
+        print("-" * 62)
+        print("本次仅成功 %d/%d，低于 80%%，保留现有 factor.db（%d 只，最新 %s）"
+              % (len(results), len(pool), keep["ok"], keep["latest"]))
+        write_report({
+            "generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "pool": len(pool), "ok": keep["ok"], "fail": max(0, len(pool) - keep["ok"]),
+            "attempt_fail": len(fails),
+            "with_events": keep["with_events"], "total_events": keep["total_events"],
+            "latest_date": keep["latest"], "fails": fails[:20],
+            "day_check": {"checked": 0, "diff": 0, "missing": 0, "details": []},
+            "level": "warn", "stale": True, "check_mode": "api_only",
+        })
+        print("  -> 已保留旧数据，报告标记 stale=true")
+        return
     conn = sqlite3.connect(DB)
     conn.executescript("""
       DROP TABLE IF EXISTS factor_event;
