@@ -1,6 +1,9 @@
 name: daily-dashboard
 
 on:
+  push:
+    paths:
+      - ".github/workflows/daily-dashboard.yml"
   schedule:
     # 每个交易日 18:30 北京时间（GitHub cron 使用 UTC）
     - cron: "30 10 * * 1-5"
