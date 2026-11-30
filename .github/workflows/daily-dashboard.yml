@@ -40,10 +40,14 @@ jobs:
       - name: Fetch convertible-bond list and daily bars
         run: python scripts/import_cb_data.py --workers 4
 
+      - name: Cool down before stock requests
+        run: sleep 60
+
       - name: Fetch underlying stock daily bars
         run: python scripts/import_stock_daily.py --workers 4
 
       - name: Fetch adjustment factors
+        continue-on-error: true
         run: python scripts/import_factor_data.py --workers 4 --no-check
 
       - name: Fetch ADV / ETF / index data
