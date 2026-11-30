@@ -46,7 +46,7 @@ jobs:
           path: |
             data
             reports
-          key: quant-data-v1-${{ github.run_date }}
+          key: quant-data-v1-${{ github.run_id }}
           restore-keys: |
             quant-data-v1-
 
