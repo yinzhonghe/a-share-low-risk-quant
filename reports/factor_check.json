@@ -1,0 +1,23 @@
+{
+ "generated": "2026-11-27 21:08:16",
+ "pool": 966,
+ "ok": 965,
+ "fail": 1,
+ "with_events": 900,
+ "total_events": 26472,
+ "latest_date": 20261127,
+ "fails": [
+  {
+   "code": "400266",
+   "name": "R普利1",
+   "err": "空数据"
+  }
+ ],
+ "day_check": {
+  "checked": 19,
+  "diff": 0,
+  "missing": 1,
+  "details": []
+ },
+ "level": "warn"
+}
