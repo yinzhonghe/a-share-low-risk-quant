@@ -8,7 +8,7 @@ UA = {"User-Agent": "Mozilla/5.0 Chrome/120", "Referer": "https://finance.sina.c
 PROD = {"CU": "铜", "AL": "铝", "RB": "螺纹钢", "I": "铁矿石", "M": "豆粕", "SR": "白糖", "TA": "PTA", "MA": "甲醇"}
 
 def months(n=14):
-    y, m = 2026, 12
+    y, m = date.today().year, date.today().month
     out = []
     for _ in range(n):
         out.append("%02d%02d" % (y % 100, m))
@@ -50,7 +50,8 @@ for prod, d in q.items():
                      "near_px": near, "far_px": far, "days": days,
                      "carry_ann": round(ann, 2), "vol": int(d[a]["vol"]), "oi": int(d[a]["oi"])})
 rows.sort(key=lambda x: -abs(x["carry_ann"]))
-os.makedirs(BASE + r"\data\futures", exist_ok=True)
-json.dump(rows, open(BASE + r"\data\futures\carry.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+os.makedirs(os.path.join(BASE, "data", "futures"), exist_ok=True)
+json.dump(rows, open(os.path.join(BASE, "data", "futures", "carry.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("合约数", sum(len(v) for v in q.values()), "carry 对", len(rows))
 for r in rows[:10]: print(r)
+
