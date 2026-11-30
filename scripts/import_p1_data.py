@@ -71,6 +71,40 @@ def kline(secid, lmt=30):
     return rows
 
 
+SINA_INDEX = {
+    "1.000001": "sh000001", "1.000300": "sh000300",
+    "1.000905": "sh000905", "1.000852": "sh000852",
+    "0.399006": "sz399006",
+}
+
+
+def sina_index_kline(secid, lmt=30):
+    """东财指数接口失败时的第二通道：新浪指数日线。"""
+    sym = SINA_INDEX.get(secid)
+    if not sym:
+        return []
+    url = ("https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+           "CN_MarketData.getKLineData?symbol=%s&scale=240&ma=no&datalen=%d" % (sym, lmt))
+    try:
+        data = get_json(url, headers={**UA, "Referer": "https://finance.sina.com.cn/"},
+                        timeout=20, retries=2)
+    except Exception:
+        return []
+    rows = []
+    for b in data if isinstance(data, list) else []:
+        try:
+            close = float(b["close"])
+            open_ = float(b.get("open") or close)
+            high = float(b.get("high") or max(open_, close))
+            low = float(b.get("low") or min(open_, close))
+            rows.append({"date": int(str(b["day"]).replace("-", "")),
+                         "open": open_, "close": close, "high": high, "low": low,
+                         "volume": float(b.get("volume") or 0), "amount": 0.0})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return rows
+
+
 def quotes(codes_with_market):
     out = {}
     secids = []
@@ -170,7 +204,12 @@ def build_etf():
 def build_index():
     rows = []
     for secid, name in INDEX_LIST:
-        ks = kline(secid, 30)
+        try:
+            ks = kline(secid, 30)
+        except Exception:
+            ks = []
+        if not ks:
+            ks = sina_index_kline(secid, 30)
         if not ks:
             continue
         last = ks[-1]
