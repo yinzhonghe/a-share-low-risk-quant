@@ -57,7 +57,7 @@ jobs:
         run: sleep 60
 
       - name: Fetch underlying stock daily bars
-        run: python scripts/import_stock_daily.py --workers 4
+        run: python scripts/import_stock_daily.py --workers 8
 
       - name: Cool down before factor requests
         run: sleep 60

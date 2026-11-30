@@ -18,6 +18,7 @@ import json
 import os
 import sqlite3
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -30,14 +31,20 @@ DB = os.path.join(OUT_DIR, "stock.db")
 REPORT = os.path.join(BASE, "reports", "stock_check.json")
 UA = {"User-Agent": "Mozilla/5.0", "Referer": "https://quote.eastmoney.com/"}
 CFG = {"beg": "20150102"}
+_EM_STATE = {"fails": 0, "down_until": 0.0}
+_EM_LOCK = threading.Lock()
 
 
 def secid(code):
     return ("1." if code.startswith(("6", "9")) else "0.") + code
 
 
-def kline(code, retries=3):
-    """东财日线，两个域名轮换；失败后由调用方走新浪。"""
+def kline(code, retries=2):
+    """东财日线，两个域名轮换；连续失败后熔断，直接交给新浪。"""
+    now = time.time()
+    with _EM_LOCK:
+        if now < _EM_STATE["down_until"]:
+            return []
     for host in ("push2his.eastmoney.com", "push2.eastmoney.com"):
         url = "https://%s/api/qt/stock/kline/get?" % host + urllib.parse.urlencode({
             "secid": secid(code), "fields1": "f1", "fields2": "f51,f53",
@@ -45,19 +52,26 @@ def kline(code, retries=3):
         for i in range(retries):
             try:
                 req = urllib.request.Request(url, headers=UA)
-                d = json.loads(urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore"))
+                d = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore"))
                 rows = []
                 for line in ((d.get("data") or {}).get("klines") or []):
                     p = line.split(",")
                     rows.append((int(p[0].replace("-", ""), 10), float(p[1])))
                 if rows:
+                    with _EM_LOCK:
+                        _EM_STATE["fails"] = 0
                     return rows
             except Exception:
-                time.sleep(0.7 * (i + 1))
+                time.sleep(0.5 * (i + 1))
+    with _EM_LOCK:
+        _EM_STATE["fails"] += 1
+        if _EM_STATE["fails"] >= 8:
+            _EM_STATE["down_until"] = time.time() + 600
+            _EM_STATE["fails"] = 0
     return []
 
 
-def sina_kline(code, datalen=3000, retries=2):
+def sina_kline(code, datalen=3000, retries=1):
     """东财限流/空数据时的日线兜底；新浪返回不复权收盘。"""
     sym = ("sh" if code.startswith(("6", "9")) else "sz") + code
     url = ("https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/"
@@ -68,7 +82,7 @@ def sina_kline(code, datalen=3000, retries=2):
     })
     for i in range(retries):
         try:
-            raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+            raw = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
             data = json.loads(raw) if raw.strip().startswith("[") else []
             rows = []
             for b in data:
