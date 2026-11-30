@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# 数据（体积大、含第三方行情，禁止入库）
+data/**/*.db
+data/**/*.db-journal
+data/**/*.csv
+data/**/*.json
+!data/README.md
+
+# 本地生成结果与截图
+reports/*.png
+reports/*.jpg
+reports/*.json
+reports/*.csv
+reports/*.xlsx
+
+# 本机台账、备份、打包
+数据清单*.xlsx
+*.zip
+*.bak
+*_备份_*
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 发布暂存
+dist/
