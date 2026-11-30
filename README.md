@@ -52,7 +52,7 @@
 ### 看板预览（白底版）
 
 <p align="center">
-  <img src="docs/dashboard.jpg" alt="A 股低风险量化看板（白底版）" width="760">
+  <img src="https://raw.githubusercontent.com/yinzhonghe/a-share-low-risk-quant/main/docs/dashboard.jpg" alt="A 股低风险量化看板（白底版）" width="760">
 </p>
 
 > 截图来自本机真实数据；仓库不包含数据库，按“快速开始”取数后可复现同样的面板。
