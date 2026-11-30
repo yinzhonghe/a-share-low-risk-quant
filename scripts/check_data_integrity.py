@@ -105,8 +105,9 @@ def compare_csv(day_dir, csv_path, results_by_code):
         if not bar:
             missing.append(code)
             continue
-        if abs(bar[0].close - float(col(r, "收盘", "close"))) > 0.005:
-            diffs.append((code, bar[0].close, float(col(r, "收盘", "close")))
+        csv_close = float(col(r, "收盘", "close"))
+        if abs(bar[0].close - csv_close) > 0.005:
+            diffs.append((code, bar[0].close, csv_close))
     return last_date, diffs, missing, total
 
 
