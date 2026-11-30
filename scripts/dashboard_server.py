@@ -22,7 +22,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
-TPL = os.path.join(SCRIPTS, "dashboard_template.html")
 OUT = os.path.join(BASE, "看板.html")
 
 sys.path.insert(0, BASE)
@@ -39,10 +38,7 @@ def make_page(force=False):
         now = time.time()
         if force or not PAGE_CACHE["html"] or now - PAGE_CACHE["ts"] > 60:
             data = collect()
-            with open(TPL, "r", encoding="utf-8") as f:
-                tpl = f.read()
-            PAGE_CACHE["html"] = tpl.replace(
-                "/*__DATA__*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+            PAGE_CACHE["html"] = build_dashboard.render(data, live=True)
             PAGE_CACHE["ts"] = now
         return PAGE_CACHE["html"]
 
