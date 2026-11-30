@@ -37,6 +37,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Prepare output directories
+        run: mkdir -p data reports
+
       - name: Fetch convertible-bond list and daily bars
         run: python scripts/import_cb_data.py --workers 4
 
