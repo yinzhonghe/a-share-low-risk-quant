@@ -269,7 +269,7 @@ def yearly(equity):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="20160101")
-    ap.add_argument("--end", default="20261127")
+    ap.add_argument("--end", default=datetime.date.today().strftime("%Y%m%d"))
     ap.add_argument("--capital", type=float, default=100000)
     args = ap.parse_args()
     start, end = int(args.start), int(args.end)
