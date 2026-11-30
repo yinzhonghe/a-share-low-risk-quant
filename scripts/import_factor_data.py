@@ -177,6 +177,7 @@ def main():
                 print("  ... %d/%d  成功 %d  失败 %d" % (done, len(pool), len(results), len(fails)))
 
     os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(os.path.dirname(REPORT), exist_ok=True)
     conn = sqlite3.connect(DB)
     conn.executescript("""
       DROP TABLE IF EXISTS factor_event;
