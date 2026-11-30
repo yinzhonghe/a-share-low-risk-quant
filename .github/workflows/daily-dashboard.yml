@@ -1,0 +1,112 @@
+name: daily-dashboard
+
+on:
+  schedule:
+    # 每个交易日 18:30 北京时间（GitHub cron 使用 UTC）
+    - cron: "30 10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-dashboard
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TZ: Asia/Shanghai
+      QUANT_HOME: ${{ github.workspace }}
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Fetch convertible-bond list and daily bars
+        run: python scripts/import_cb_data.py --workers 4
+
+      - name: Fetch underlying stock daily bars
+        run: python scripts/import_stock_daily.py --workers 4
+
+      - name: Fetch adjustment factors
+        run: python scripts/import_factor_data.py --workers 4 --no-check
+
+      - name: Fetch ADV / ETF / index data
+        run: python scripts/import_p1_data.py
+
+      - name: Fetch announcements / block trades / IPO / repo
+        continue-on-error: true
+        run: python scripts/import_market_events.py
+
+      - name: Fetch dividend calendar
+        continue-on-error: true
+        run: python scripts/import_dividend.py
+
+      - name: Compute futures carry
+        continue-on-error: true
+        run: python scripts/compute_carry.py
+
+      - name: Validate convertible-bond database
+        run: python scripts/check_data_integrity.py --cb-db data/cb/cb.db
+
+      - name: Detect patterns / boxes
+        continue-on-error: true
+        run: python scripts/detect_pattern.py
+
+      - name: Scan opportunities
+        run: python scripts/opportunity_scan.py
+
+      - name: Scan rare windows
+        run: python scripts/rare_window_scan.py
+
+      - name: Build event radar
+        continue-on-error: true
+        run: python scripts/scan_events.py
+
+      - name: Generate double-low signal
+        run: python scripts/gen_cb_signal.py
+
+      - name: Backtest double-low strategy
+        continue-on-error: true
+        run: python scripts/backtest_cb_real.py --end "$(date +%Y%m%d)"
+
+      - name: Build GitHub Pages dashboard
+        run: python scripts/build_pages.py
+
+      - name: Verify static dashboard
+        run: |
+          python - <<'PY'
+          import os
+          path = "docs/index.html"
+          html = open(path, encoding="utf-8").read()
+          assert "const LIVE = false;" in html, "static page must disable live polling"
+          assert os.path.getsize(path) > 100_000, "dashboard is unexpectedly small"
+          print("dashboard OK: %.1f KB" % (os.path.getsize(path) / 1024))
+          PY
+
+      - name: Commit refreshed dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/index.html docs/.nojekyll
+          if git diff --cached --quiet; then
+            echo "No dashboard changes"
+          else
+            git commit -m "chore: refresh dashboard $(date -u +%Y-%m-%d)"
+            git push
+          fi
