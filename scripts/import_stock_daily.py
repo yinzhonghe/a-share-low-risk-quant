@@ -54,8 +54,35 @@ def kline(code, retries=3):
     return []
 
 
+def sina_kline(code, datalen=3000, retries=2):
+    """东财限流/空数据时的日线兜底；新浪返回不复权收盘。"""
+    sym = ("sh" if code.startswith(("6", "9")) else "sz") + code
+    url = ("https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+           "CN_MarketData.getKLineData?symbol=%s&scale=240&ma=no&datalen=%d" % (sym, datalen))
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://finance.sina.com.cn",
+    })
+    for i in range(retries):
+        try:
+            raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+            data = json.loads(raw) if raw.strip().startswith("[") else []
+            rows = []
+            for b in data:
+                try:
+                    rows.append((int(str(b["day"]).replace("-", ""), 10), float(b["close"])))
+                except (KeyError, TypeError, ValueError):
+                    continue
+            return rows
+        except Exception:
+            time.sleep(0.8 * (i + 1))
+    return []
+
+
 def one(code, name):
     ks = kline(code)
+    if len(ks) < 30:
+        ks = sina_kline(code)
     if len(ks) < 30:
         return None
     return {"code": code, "name": name, "first": ks[0][0], "last": ks[-1][0],
