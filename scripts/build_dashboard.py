@@ -25,12 +25,22 @@ sys.path.insert(0, SCRIPTS)
 from dashboard_state import collect        # noqa: E402
 
 
-def build():
-    data = collect()
+def render(data, live=False):
     with open(TPL, "r", encoding="utf-8") as f:
         html = f.read()
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = html.replace("/*__DATA__*/", payload)
+    html = html.replace("/*__LIVE__*/", "true" if live else "false")
+    html = html.replace(
+        "const LIVE = location.protocol === 'http:' || location.protocol === 'https:';",
+        "const LIVE = true;" if live else "const LIVE = false;",
+    )
+    return html
+
+
+def build():
+    data = collect()
+    html = render(data, live=False)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(html)
     print("看板已生成: %s (%.1f KB)  数据时间 %s  告警 %d 条"
