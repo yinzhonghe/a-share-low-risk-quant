@@ -13,7 +13,7 @@ from datetime import date
 BASE = os.environ.get("QUANT_HOME") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CB = os.path.join(BASE, "data/cb/cb.db")
 ST = os.path.join(BASE, "data/stock/stock.db")
-TODAY = date(2026, 11, 27)
+TODAY = date.today()
 
 con_cb = sqlite3.connect(CB)
 con_st = sqlite3.connect(ST)
@@ -36,7 +36,7 @@ for code, name, rating, scale, tp, scode, sname, expire, delist, listd in live:
     if not hist: continue
     px = hist[0][1]
     sh = list(reversed(con_st.execute(
-        "SELECT date, close FROM cb_day WHERE code=? ORDER BY date DESC LIMIT 40", (scode,)).fetchall()))
+        "SELECT date, close FROM stock_day WHERE code=? ORDER BY date DESC LIMIT 40", (scode,)).fetchall()))
     if not sh or not tp: continue
     last = sh[-1][1]
     # A 回售触发（仅最后两个计息年度有意义）
@@ -119,7 +119,7 @@ study = dict(ret=agg([t["ret"] for t in trades]), ann=agg([t["ann"] for t in tra
                            mean=round(sum((d["exit"]/d["entry"]-1)*100 for d in defaults)/len(defaults), 1) if defaults else 0,
                            names=[d["name"] for d in defaults[:8]]))
 
-out = dict(updated=time.strftime("%Y-%m-%d %H:%M:%S"), date="20261127",
+out = dict(updated=time.strftime("%Y-%m-%d %H:%M:%S"), date=TODAY.strftime("%Y%m%d"),
            put=dict(rows=put_rows[:12], n_trigger=sum(1 for r in put_rows if r["hits"] >= 15),
                     n_near=sum(1 for r in put_rows if 5 <= r["hits"] < 15), n_all=len(put_rows),
                     n_arb=sum(1 for r in put_rows if r["hits"] >= 15 and r["price"] <= 105),
