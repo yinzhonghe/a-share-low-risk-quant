@@ -261,7 +261,10 @@ def collect(now=None):
     ev = jload(os.path.join(BASE, "data", "events", "events.json")) or {}
 
     if integ.get("mode") == "stock_db":
-        day_state = "ok" if integ.get("checked") and integ.get("fail", 0) <= 1 else "warn"
+        # 云端正股库：允许 2% 以内的个别停牌/退市/接口空数据，避免把 99% 覆盖误判成黄灯
+        ok_n = int(integ.get("checked") or 0)
+        fail_n = int(integ.get("fail") or 0)
+        day_state = "ok" if ok_n and fail_n <= max(1, int(ok_n * 0.02)) else "warn"
     else:
         day_state = "ok" if integ.get("fail", 1) == 0 and integ.get("checked") else "warn"
     cb_state = cb_integ.get("level", "warn") if cb_integ else ("ok" if cb["ok"] else "warn")
