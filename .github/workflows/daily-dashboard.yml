@@ -115,5 +115,11 @@ jobs:
             echo "No dashboard changes"
           else
             git commit -m "chore: refresh dashboard $(date -u +%Y-%m-%d)"
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo "::error::dashboard rebase conflict; manual review required"
+              exit 1
+            fi
             git push
           fi
