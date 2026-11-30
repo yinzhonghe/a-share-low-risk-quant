@@ -26,4 +26,5 @@ for d in dates:
 r = subprocess.run([sys.executable, os.path.join(BASE, "scripts", "detect_pattern.py")],
                    cwd=BASE, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 print("今日快照恢复", "ok" if r.returncode == 0 else r.stderr.decode("utf-8", "ignore")[:200])
-print("history 文件数", len(os.listdir(os.path.join(BASE, "data/pattern/history"))))
+histdir = os.path.join(BASE, "data/pattern/history")
+print("history 文件数", len(os.listdir(histdir)))
