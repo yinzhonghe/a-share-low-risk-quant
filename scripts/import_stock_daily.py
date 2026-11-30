@@ -37,20 +37,23 @@ def secid(code):
 
 
 def kline(code, retries=3):
-    url = "https://push2his.eastmoney.com/api/qt/stock/kline/get?" + urllib.parse.urlencode({
-        "secid": secid(code), "fields1": "f1", "fields2": "f51,f53",
-        "klt": 101, "fqt": 0, "beg": CFG["beg"], "end": "20500101", "lmt": 0})
-    for i in range(retries):
-        try:
-            req = urllib.request.Request(url, headers=UA)
-            d = json.loads(urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore"))
-            rows = []
-            for line in ((d.get("data") or {}).get("klines") or []):
-                p = line.split(",")
-                rows.append((int(p[0].replace("-", ""), 10), float(p[1])))
-            return rows
-        except Exception:
-            time.sleep(0.7 * (i + 1))
+    """东财日线，两个域名轮换；失败后由调用方走新浪。"""
+    for host in ("push2his.eastmoney.com", "push2.eastmoney.com"):
+        url = "https://%s/api/qt/stock/kline/get?" % host + urllib.parse.urlencode({
+            "secid": secid(code), "fields1": "f1", "fields2": "f51,f53",
+            "klt": 101, "fqt": 0, "beg": CFG["beg"], "end": "20500101", "lmt": 0})
+        for i in range(retries):
+            try:
+                req = urllib.request.Request(url, headers=UA)
+                d = json.loads(urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore"))
+                rows = []
+                for line in ((d.get("data") or {}).get("klines") or []):
+                    p = line.split(",")
+                    rows.append((int(p[0].replace("-", ""), 10), float(p[1])))
+                if rows:
+                    return rows
+            except Exception:
+                time.sleep(0.7 * (i + 1))
     return []
 
 
