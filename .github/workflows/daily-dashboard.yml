@@ -120,12 +120,16 @@ jobs:
       - name: Verify static dashboard
         run: |
           python - <<'PY'
-          import os
+          import os, re
           path = "docs/index.html"
           html = open(path, encoding="utf-8").read()
-          assert "const LIVE = false;" in html, "static page must disable live polling"
+          assert "const GUIDES = {" in html, "action guides (GUIDES) missing"
+          assert "const PLAN = [" in html, "daily plan (PLAN) missing"
+          assert "__GUIDES__" not in html and "__PLAN__" not in html, "template placeholder left"
           assert os.path.getsize(path) > 100_000, "dashboard is unexpectedly small"
-          print("dashboard OK: %.1f KB" % (os.path.getsize(path) / 1024))
+          n = len(re.findall(r'class="it"', html))
+          print("dashboard OK: %.1f KB, guides=%d, alert rows=%d"
+                % (os.path.getsize(path) / 1024, len(re.findall(r'"title":"', html)), n))
           PY
 
       - name: Commit refreshed dashboard
@@ -133,7 +137,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           touch docs/.nojekyll
-          git add -A docs 看板.html
+          git add -A docs 看板.html scripts
           # 上游抓取脚本会改写已入库的因子/ETF/指数快照，必须一并 stage，
           # 否则 rebase 会因 unstaged changes 中止；-u 只动已跟踪文件，不会把大 DB 入库。
           git add -u
