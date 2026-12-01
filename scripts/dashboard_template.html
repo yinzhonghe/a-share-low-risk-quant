@@ -268,6 +268,60 @@
             border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.7;color:#1e3a8a}
   .gexample b{color:#1d4ed8}
   .gtitle{font-size:13px;font-weight:700;color:#111827;margin-bottom:6px}
+
+  /* ===== 点入式操作手册 ===== */
+  .alertbar .it{cursor:pointer;border-radius:8px;padding:6px 8px;margin:0 -8px;transition:background .15s}
+  .alertbar .it:hover{background:rgba(14,116,144,.08)}
+  .alertbar .it .go{flex:none;color:#0e7490;font-size:11px;border:1px solid #bfe3ee;background:#f2fbfe;
+                    border-radius:10px;padding:1px 8px;margin-left:10px;white-space:nowrap}
+  .alertbar .hintline{font-size:11.5px;color:var(--mut);margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
+
+  .mask{position:fixed;inset:0;background:rgba(15,23,42,.34);display:none;z-index:90}
+  .mask.on{display:block}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(540px,95vw);background:#fff;z-index:91;
+          display:none;flex-direction:column;box-shadow:-10px 0 36px rgba(16,24,40,.18)}
+  .drawer.on{display:flex}
+  .dhd{padding:16px 20px 13px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px}
+  .dhd .dk{flex:none;font-size:11px;padding:2px 9px;border-radius:10px;background:#e6efff;color:#1d4ed8;margin-top:2px}
+  .dhd h4{font-size:16px;font-weight:700;line-height:1.45;color:#111827}
+  .dhd .x{margin-left:auto;flex:none;width:28px;height:28px;border:1px solid var(--line);border-radius:8px;
+          background:#fff;color:#667085;font-size:16px;line-height:1;cursor:pointer}
+  .dhd .x:hover{background:#f1f3f7;color:#111827}
+  .dbody{padding:16px 20px 46px;overflow:auto;flex:1}
+  .dsec{margin-bottom:20px}
+  .dsec .lb{font-size:11px;color:#0e7490;font-weight:700;letter-spacing:.8px;margin-bottom:7px;
+            display:flex;align-items:center;gap:6px}
+  .dsec .lb::before{content:"";width:3px;height:11px;background:#0e7490;border-radius:2px}
+  .dsec p{font-size:13.5px;line-height:1.85;color:#374151}
+  .dsec ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.85;color:#374151}
+  .dsec ol li{margin-bottom:9px;padding-left:2px}
+  .dsec .warnbox{padding:11px 13px;border-left:3px solid #d97706;background:#fff8e6;border-radius:0 8px 8px 0;
+                 font-size:13px;line-height:1.8;color:#8a5a00}
+  .dsec .okbox{padding:11px 13px;border-left:3px solid #0f9d58;background:#f0fbf5;border-radius:0 8px 8px 0;
+               font-size:13px;line-height:1.8;color:#0b6b3a}
+  .dsec .money{display:inline-block;font-size:12px;padding:4px 12px;border-radius:20px;
+               background:#fff1f1;color:#b42323;border:1px solid #f3b4b4;font-weight:600}
+  .dfoot{padding:12px 20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut);background:#fafbfd}
+
+  /* ===== 每天能干的事 ===== */
+  .plan{grid-column:span 12}
+  .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 24px}
+  .pgroup{break-inside:avoid}
+  .pgh{font-size:13px;font-weight:700;color:#111827;margin-bottom:2px}
+  .pgnote{font-size:11.5px;color:var(--mut);margin-bottom:7px}
+  .pitem{display:flex;gap:10px;align-items:flex-start;padding:8px 11px;border:1px solid var(--line);
+         border-radius:9px;background:#fafbfd;cursor:pointer;margin-bottom:6px;transition:.15s}
+  .pitem:hover{border-color:#bfe3ee;background:#f2fbfe}
+  .pitem .pt{font-weight:600;font-size:12.5px;min-width:168px;color:#1c2330}
+  .pitem .pd{font-size:12px;color:#667085;line-height:1.65}
+  .pitem .pg{flex:none;color:#0e7490;font-size:11px;margin-left:auto;white-space:nowrap;padding-top:1px}
+  @media (max-width:980px){
+    .pgrid{grid-template-columns:1fr}
+    .pitem{flex-wrap:wrap;gap:4px 10px}
+    .pitem .pt{min-width:0;flex:1 1 auto}
+    .pitem .pd{flex:1 1 100%;padding-left:0}
+    .pitem .pg{display:none}
+  }
 </style>
 </head>
 <body>
@@ -279,6 +333,12 @@
 </header>
 
 <div class="alertbar" id="alertbar"></div>
+
+<section class="card plan" id="plan">
+  <h3>每天能干的事 · 点任一条看具体怎么做</h3>
+  <div class="pgrid" id="pgrid"></div>
+  <div class="hint">小白读法：A 组每天都做（2 分钟）；B 组条件不满足就整组跳过；C/D 组是固定日程；E 组提醒你「不动」也是正确操作。点每一项，右边会滑出原理 + 步骤 + 坑。</div>
+</section>
 
 <div class="grid">
   <section class="card guide">
@@ -521,12 +581,25 @@
   <div>生成 <span id="gen">—</span> · 刷新：<span id="mode">静态</span></div>
 </footer>
 
+<div class="mask" id="mask" onclick="closeGuide()"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dhd">
+    <span class="dk" id="dk">操作</span>
+    <h4 id="dtitle">—</h4>
+    <button class="x" onclick="closeGuide()" aria-label="关闭">×</button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+  <div class="dfoot">手册来自 scripts/action_guide.py，与策略口径同源；改阈值只改这一处。</div>
+</aside>
+
 <script>
 let DATA = /*__DATA__*/;
+const GUIDES = /*__GUIDES__*/;
 let LAST_ALERTS = [];
 let TITLE_BASE = document.title;
 
 const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
 const hhmmToMin = s => { const p = s.split(':'); return (+p[0])*60 + (+p[1]); };
 const num = (n,d=0) => n==null||n==='' ? '—' : Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -979,6 +1052,48 @@ function renderEvents(D){
 const LVTXT = {bad:'立即处理', warn:'关注', info:'提示'};
 let alertTimer = null;
 
+/* ================= 操作手册抽屉 ================= */
+function openGuide(id){
+  const g = GUIDES[id] || {
+    title:'这条还没写手册',
+    kind:'其他',
+    why:'系统产生了这条提示，但手册还没补上。按告警条右侧那句话执行，拿不准就不做。',
+    steps:['按告警条右侧箭头后的一句话执行。','拿不准就不做，等下一个交易日。'],
+    verify:'动作已执行或明确跳过，并留下记录。',
+    trap:'手册没写清楚的时候，默认动作是「不动」。',
+    money:'0 元'
+  };
+  $('dk').textContent = g.kind || '操作';
+  $('dtitle').textContent = g.title || '操作说明';
+  let h = '';
+  h += `<div class="dsec"><div class="lb">为什么会有这条信号（原理）</div><p>${esc(g.why)}</p></div>`;
+  if((g.steps||[]).length){
+    h += `<div class="dsec"><div class="lb">今天具体怎么做</div><ol>`;
+    g.steps.forEach(s=>{ h += `<li>${esc(s)}</li>`; });
+    h += `</ol></div>`;
+  }
+  if(g.verify){
+    h += `<div class="dsec"><div class="lb">做完怎么确认</div><div class="okbox">${esc(g.verify)}</div></div>`;
+  }
+  if(g.trap){
+    h += `<div class="dsec"><div class="lb">什么情况会踩坑</div><div class="warnbox">${esc(g.trap)}</div></div>`;
+  }
+  if(g.money){
+    h += `<div class="dsec"><div class="lb">这条会动用多少钱</div><span class="money">${esc(g.money)}</span></div>`;
+  }
+  $('dbody').innerHTML = h;
+  $('dbody').scrollTop = 0;
+  $('mask').classList.add('on');
+  $('drawer').classList.add('on');
+  $('drawer').setAttribute('aria-hidden','false');
+}
+function closeGuide(){
+  $('mask').classList.remove('on');
+  $('drawer').classList.remove('on');
+  $('drawer').setAttribute('aria-hidden','true');
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeGuide(); });
+
 function renderAlerts(D, isNew){
   const bar = $('alertbar');
   const items = D.alerts || [];
@@ -993,8 +1108,11 @@ function renderAlerts(D, isNew){
   bar.classList.add('show', worst);
   bar.innerHTML =
     `<div class="hd"><span class="dot"></span>${items.length} 条操作信号 · 最严重：${worst==='bad'?'红灯':worst==='warn'?'黄灯':'提示'}</div>`
-    + items.map(a=>`<div class="it"><span class="lv ${a.level}">${LVTXT[a.level]}</span>
-        <span>${a.text}</span><span class="act">→ ${a.action}</span></div>`).join('');
+    + items.map((a,i)=>`<div class="it" data-g="${esc(a.id)}" onclick="openGuide('${esc(a.id)}')" title="点击看原理和步骤">
+        <span class="lv ${a.level}">${LVTXT[a.level]}</span>
+        <span>${esc(a.text)}</span><span class="act">→ ${esc(a.action)}</span>
+        <span class="go">怎么做</span></div>`).join('')
+    + `<div class="hintline">点任意一条 → 右边滑出「原理 + 分步操作 + 验证方法 + 常见坑」。看完按 Esc 或点空白处关闭。</div>`;
 
   // 新告警：闪烁 + 声音 + 标题
   const ids = items.map(a=>a.id);
@@ -1008,6 +1126,24 @@ function renderAlerts(D, isNew){
     alertTimer = setTimeout(()=>{ document.title = TITLE_BASE; }, 20000);
   }
   LAST_ALERTS = ids;
+}
+
+/* ================= 每天能干的事 ================= */
+/* PLAN 由 build_dashboard 从 scripts/action_guide.py 注入，静态页/实时页共用一份 */
+const PLAN = /*__PLAN__*/;
+function renderPlan(D){
+  const groups = PLAN.length ? PLAN : (D.plan || []);
+  $('pgrid').innerHTML = groups.map(g=>`
+    <div class="pgroup">
+      <div class="pgh">${esc(g.group)}</div>
+      <div class="pgnote">${esc(g.note)}</div>
+      ${(g.items||[]).map(it=>`
+        <div class="pitem" onclick="openGuide('${esc(it.id)}')" title="点击看原理和步骤">
+          <span class="pt">${esc(it.t)}</span>
+          <span class="pd">${esc(it.d)}</span>
+          <span class="pg">怎么做</span>
+        </div>`).join('')}
+    </div>`).join('');
 }
 
 function beep(urgent){
@@ -1065,6 +1201,7 @@ function render(D, isNew){
     $('evgrid').innerHTML = '<div style="color:#b42323;font-size:12px">事件雷达渲染失败：' + e.message + '</div>';
   }
   renderAlerts(D, isNew);
+  renderPlan(D);
   if(isNew) renderTasks(D);
   updateNow();
 }
@@ -1072,31 +1209,45 @@ function render(D, isNew){
 render(DATA, false);
 renderWeekly(DATA);
 renderTasks(DATA);
+/* 深链：?g=etf_disc 直接打开对应手册，方便把某一条发给别人看 */
+try{
+  const _qg = new URLSearchParams(location.search).get('g');
+  if(_qg) setTimeout(()=>openGuide(_qg), 200);
+}catch(e){}
 setInterval(updateNow, 1000);
 
-/* 实时模式：/api/state 每 5 秒 */
-const LIVE = location.protocol === 'http:' || location.protocol === 'https:';
-$('mode').textContent = LIVE ? '实时（5 秒轮询 /api/state）' : '静态（双击 看板_实时.bat 开启实时）';
-if(LIVE){
-  $('live').style.display = 'flex';
-  let fail = 0;
-  async function poll(){
-    try{
-      const r = await fetch('/api/state?_=' + Date.now(), {cache:'no-store'});
-      if(!r.ok) throw new Error(r.status);
-      const D = await r.json();
-      DATA = D; fail = 0;
-      $('live').style.opacity = 1;
-      render(D, true);
-    }catch(e){
-      fail++;
-      $('live').style.opacity = .35;
-      if(fail===3) $('mode').textContent = '实时连接中断，正在重试…';
+/* 实时模式：只有本机服务（/api/state 可用）才轮询；GitHub Pages 上是静态快照，不报错 */
+$('mode').textContent = '静态快照';
+async function probeLive(){
+  if(location.protocol === 'file:') return;
+  try{
+    const r = await fetch('/api/state?_=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    const D = await r.json();
+    if(!D || !D.generated) return;
+    DATA = D; render(D, true);
+    $('mode').textContent = '实时（5 秒轮询 /api/state）';
+    $('live').style.display = 'flex';
+    let fail = 0;
+    async function poll(){
+      try{
+        const r2 = await fetch('/api/state?_=' + Date.now(), {cache:'no-store'});
+        if(!r2.ok) throw new Error(r2.status);
+        const D2 = await r2.json();
+        DATA = D2; fail = 0;
+        $('live').style.opacity = 1;
+        render(D2, true);
+      }catch(e){
+        fail++;
+        $('live').style.opacity = .35;
+        if(fail===3) $('mode').textContent = '实时连接中断，正在重试…';
+      }
     }
-  }
-  poll();
-  setInterval(poll, 5000);
+    poll();
+    setInterval(poll, 5000);
+  }catch(e){ /* 静态托管：保持快照 */ }
 }
+probeLive();
 </script>
 </body>
 </html>

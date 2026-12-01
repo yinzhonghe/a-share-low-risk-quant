@@ -23,6 +23,7 @@ TPL = os.path.join(SCRIPTS, "dashboard_template.html")
 sys.path.insert(0, BASE)
 sys.path.insert(0, SCRIPTS)
 from dashboard_state import collect        # noqa: E402
+from action_guide import GUIDES, DAILY_PLAN  # noqa: E402
 
 
 def render(data, live=False):
@@ -30,13 +31,13 @@ def render(data, live=False):
         html = f.read()
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = html.replace("/*__DATA__*/", payload)
+    # 操作手册 + 每日清单：静态页与实时页共用同一份知识库，避免文案写两遍走样
+    html = html.replace("/*__GUIDES__*/",
+                        json.dumps(GUIDES, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*__PLAN__*/",
+                        json.dumps(DAILY_PLAN, ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__LIVE__*/", "true" if live else "false")
-    html = html.replace(
-        "const LIVE = location.protocol === 'http:' || location.protocol === 'https:';",
-        "const LIVE = true;" if live else "const LIVE = false;",
-    )
     return html
-
 
 def build():
     data = collect()
