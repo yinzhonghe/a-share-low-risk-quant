@@ -301,6 +301,15 @@
                font-size:13px;line-height:1.8;color:#0b6b3a}
   .dsec .money{display:inline-block;font-size:12px;padding:4px 12px;border-radius:20px;
                background:#fff1f1;color:#b42323;border:1px solid #f3b4b4;font-weight:600}
+  .dsec .wherebox{padding:11px 13px;border:1px dashed #93b4c8;background:#f4f9fc;border-radius:8px;
+                  font-size:13px;line-height:1.8;color:#155e75}
+  .dsec .exbox{padding:11px 13px;border-left:3px solid #7c3aed;background:#f7f4ff;border-radius:0 8px 8px 0;
+               font-size:13px;line-height:1.85;color:#4c2b8f}
+  .dsec .ordergrid{display:grid;grid-template-columns:64px 1fr;gap:1px;background:#e5e9f0;
+                   border:1px solid #e5e9f0;border-radius:8px;overflow:hidden}
+  .dsec .ordergrid b,.dsec .ordergrid span{background:#fff;padding:8px 11px;font-size:12.8px;line-height:1.6}
+  .dsec .ordergrid b{background:#f7f9fb;color:#475569;font-weight:600}
+  .dsec .note{font-size:12px;color:#6b7280;margin-top:6px}
   .dfoot{padding:12px 20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut);background:#fafbfd}
 
   /* ===== 每天能干的事 ===== */
@@ -1067,10 +1076,26 @@ function openGuide(id){
   $('dtitle').textContent = g.title || '操作说明';
   let h = '';
   h += `<div class="dsec"><div class="lb">为什么会有这条信号（原理）</div><p>${esc(g.why)}</p></div>`;
+  if(g.where){
+    h += `<div class="dsec"><div class="lb">在哪个界面看（照着找）</div><div class="wherebox">${esc(g.where)}</div></div>`;
+  }
   if((g.steps||[]).length){
     h += `<div class="dsec"><div class="lb">今天具体怎么做</div><ol>`;
     g.steps.forEach(s=>{ h += `<li>${esc(s)}</li>`; });
     h += `</ol></div>`;
+  }
+  if((g.order||[]).length){
+    h += `<div class="dsec"><div class="lb">下单窗口怎么填（逐格照抄）</div><div class="ordergrid">`;
+    g.order.forEach(p=>{
+      const i = p.indexOf('：');
+      const k = i > 0 ? p.slice(0, i) : '填';
+      const v = i > 0 ? p.slice(i + 1) : p;
+      h += `<b>${esc(k)}</b><span>${esc(v)}</span>`;
+    });
+    h += `</div><div class="note">填完先别点确认：把「价格 × 数量 + 手续费」和上面的金额对一遍，超过了就减数量。</div></div>`;
+  }
+  if(g.example){
+    h += `<div class="dsec"><div class="lb">举个例子（把数字代进去）</div><div class="exbox">${esc(g.example)}</div></div>`;
   }
   if(g.verify){
     h += `<div class="dsec"><div class="lb">做完怎么确认</div><div class="okbox">${esc(g.verify)}</div></div>`;
