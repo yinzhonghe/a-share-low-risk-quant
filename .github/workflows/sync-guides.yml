@@ -1,0 +1,82 @@
+name: sync-guides
+
+# 一次性同步工具：把「点入式操作手册」相关文件同步进仓库，并重新生成看板。
+# 只在 .github/workflows/sync-guides.yml 自身被推送时触发，不影响每日任务。
+# 文件源是上传后的直链，下载后先校验再提交；下次改手册直接在本地改脚本即可，无需再用它。
+
+on:
+  push:
+    paths:
+      - ".github/workflows/sync-guides.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-guides
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Shanghai
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download files
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://aka.doubaocdn.com/s/EsyuV9autV" -o scripts/action_guide.py
+          curl -fsSL --retry 3 "https://aka.doubaocdn.com/s/VE4H8rKkwO" -o scripts/build_dashboard.py
+          curl -fsSL --retry 3 "https://aka.doubaocdn.com/s/Yu8dAOUMD6" -o scripts/dashboard_template.html
+          ls -l scripts/action_guide.py scripts/build_dashboard.py scripts/dashboard_template.html
+
+      - name: Verify downloaded content
+        run: |
+          set -euo pipefail
+          head -c 60 scripts/action_guide.py; echo
+          python -c "import sys; sys.path.insert(0,'scripts'); import action_guide as a; print('guides', len(a.GUIDES), 'plan_items', sum(len(g['items']) for g in a.DAILY_PLAN))"
+          grep -c '__GUIDES__' scripts/dashboard_template.html
+          grep -c '__PLAN__' scripts/dashboard_template.html
+
+      - name: Build dashboard and pages
+        run: |
+          set -euo pipefail
+          python scripts/build_dashboard.py
+          python scripts/build_pages.py
+          python - <<'PY'
+          import io, re
+          h = io.open('docs/index.html', encoding='utf-8').read()
+          assert 'const GUIDES = {' in h, 'GUIDES not injected'
+          assert 'const PLAN = [' in h, 'PLAN not injected'
+          assert '__GUIDES__' not in h and '__PLAN__' not in h, 'placeholder left'
+          m = re.search(r'const GUIDES = (\{.*?\});\s*\n', h, re.S)
+          print('guides json bytes', len(m.group(1)))
+          print('ok')
+          PY
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A scripts docs 看板.html
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "feat(dashboard): click-through guides + daily plan [skip ci]"
+          git -c rebase.autoStash=true pull --rebase origin main
+          git push origin HEAD:main
