@@ -16,6 +16,7 @@ REPORT = os.path.join(BASE, "reports")
 CB_DB = os.path.join(BASE, "data", "cb", "cb.db")
 CB_LIST = os.path.join(BASE, "data", "cb", "cb_list.csv")
 sys.path.insert(0, BASE)
+sys.path.insert(0, os.path.join(BASE, "scripts"))
 from quant.config import ACCOUNT, GATE, ALLOCATION        # noqa: E402
 
 TIMELINE = [
@@ -153,6 +154,41 @@ def trading_context(now):
     return is_trading, next_day, fri
 
 
+_CROSS_BORDER = ("纳指", "纳斯达克", "标普", "恒生", "中概", "日经", "德国", "法国",
+                 "亚太", "海外", "全球", "美国", "港股", "香港", "东南亚", "印度", "越南")
+
+
+def etf_verdict(r, today):
+    """对一只折价 ETF 给出「今天买不买」的结论，口径与 action_guide 的 etf_disc 手册一致。
+
+    返回 dict：ok(bool) / tag('可以买'|'不买') / reason(一句话) / shares(可买份数)
+    """
+    name = str(r.get("name") or "")
+    price = r.get("price") or 0
+    p = r.get("premium")
+    amount = r.get("amount") or 0
+    navd = str(r.get("nav_date") or "")[:10]
+    if navd and navd != today:
+        return {"ok": False, "tag": "不买",
+                "reason": "净值日是 %s，不是今天——隔夜净值算出来的折价是假的" % navd, "shares": 0}
+    if p is not None and abs(p) > 4:
+        return {"ok": False, "tag": "不买",
+                "reason": "折价 %.2f%% 超过 4%%，默认是净值没更新，直接跳过" % abs(p), "shares": 0}
+    if any(k in name for k in _CROSS_BORDER):
+        return {"ok": False, "tag": "不买",
+                "reason": "跨境/QDII 常年折价 1-2%，这是汇率和时差，不是机会", "shares": 0}
+    if amount < 10_000_000:
+        return {"ok": False, "tag": "不买",
+                "reason": "日成交只有 %.0f 万，买得进卖不出" % (amount / 1e4), "shares": 0}
+    shares = int(10000 // price // 100 * 100) if price else 0
+    if shares < 100:
+        return {"ok": False, "tag": "不买",
+                "reason": "1 万买不到 1 手（100 份），单价太高", "shares": 0}
+    return {"ok": True, "tag": "可以买",
+            "reason": "折价 %.2f%%，买 %d 份约 %.0f 元" % (abs(p), shares, shares * price),
+            "shares": shares}
+
+
 def build_alerts(now, integ, cb_integ, risk, sig, etf, index_rows):
     """生成操作告警：level=bad/warn/info"""
     out = []
@@ -196,9 +232,15 @@ def build_alerts(now, integ, cb_integ, risk, sig, etf, index_rows):
         p = r.get("premium")
         if p is not None and p <= -1.5:
             flag = "（净值口径待核）" if abs(p) > 4 else ""
+            vd = etf_verdict(r, now.strftime("%Y-%m-%d"))
             out.append({"id": "etf_disc", "level": "info",
                         "text": "%s 折价 %.2f%%%s，净值日 %s" % (r["name"], p, flag, r.get("nav_date") or "—"),
-                        "action": "折价 >1.5% 才开仓，单笔 ≤1 万，先核对 IOPV"})
+                        "action": "折价 >1.5% 才开仓，单笔 ≤1 万，先核对 IOPV",
+                        "params": {"code": r.get("code"), "name": r.get("name"),
+                                   "price": r.get("price"), "nav": r.get("nav"),
+                                   "nav_date": r.get("nav_date"), "premium": p,
+                                   "amount": r.get("amount"),
+                                   "verdict": vd}})
 
     # 大盘异动
     for r in (index_rows or []):

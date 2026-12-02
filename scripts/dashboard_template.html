@@ -310,6 +310,22 @@
   .dsec .ordergrid b,.dsec .ordergrid span{background:#fff;padding:8px 11px;font-size:12.8px;line-height:1.6}
   .dsec .ordergrid b{background:#f7f9fb;color:#475569;font-weight:600}
   .dsec .note{font-size:12px;color:#6b7280;margin-top:6px}
+  /* 「今天这一只」判决卡 */
+  .vcard{border:1px solid #d9e2ec;border-radius:10px;padding:12px 14px;margin-bottom:20px;background:#fbfdff}
+  .vcard.buy{border-color:#9ed9b9;background:#f4fcf7}
+  .vcard.no{border-color:#e3e8ef;background:#f8fafc}
+  .vhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .vcard .vcode{font-size:15px;font-weight:800;letter-spacing:.5px;color:#0f172a;font-family:ui-monospace,Menlo,monospace}
+  .vcard .vname{font-size:13px;color:#334155}
+  .vcard .vtag{margin-left:auto;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:20px}
+  .vcard.buy .vtag{background:#e6f8ee;color:#0b7a45;border:1px solid #9ed9b9}
+  .vcard.no .vtag{background:#eef2f7;color:#5b6b7f;border:1px solid #dbe3ec}
+  .vreason{font-size:13px;line-height:1.7;color:#334155;margin-bottom:8px}
+  .vcard.no .vreason{color:#475569}
+  .vgrid{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:#64748b}
+  .vgrid b{color:#0f172a;font-weight:700;margin-left:4px}
+  .vorder{margin-top:9px;padding:8px 10px;border-radius:8px;background:#0b7a45;color:#fff;font-size:12.5px;line-height:1.6}
+  .vorder b{color:#fff}
   .dfoot{padding:12px 20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut);background:#fafbfd}
 
   /* ===== 每天能干的事 ===== */
@@ -1062,7 +1078,26 @@ const LVTXT = {bad:'立即处理', warn:'关注', info:'提示'};
 let alertTimer = null;
 
 /* ================= 操作手册抽屉 ================= */
-function openGuide(id){
+function verdictCard(p){
+  const v = p.verdict || {};
+  const amt = p.amount ? (p.amount >= 1e8 ? (p.amount / 1e8).toFixed(2) + ' 亿' : Math.round(p.amount / 1e4) + ' 万') : '—';
+  const shares = v.shares || 0;
+  return `<div class="vcard ${v.ok ? 'buy' : 'no'}">
+    <div class="vhd"><span class="vcode">${esc(p.code || '')}</span><span class="vname">${esc(p.name || '')}</span>
+      <span class="vtag">${esc(v.tag || '')}</span></div>
+    <div class="vreason">${esc(v.reason || '')}</div>
+    <div class="vgrid">
+      <span>现价<b>${p.price != null ? p.price : '—'}</b></span>
+      <span>净值<b>${p.nav != null ? p.nav : '—'}</b></span>
+      <span>净值日<b>${esc(p.nav_date || '—')}</b></span>
+      <span>折价<b>${p.premium != null ? p.premium + '%' : '—'}</b></span>
+      <span>日成交<b>${amt}</b></span>
+    </div>
+    ${v.ok ? `<div class="vorder">下单就填：代码 <b>${esc(p.code || '')}</b>｜买入｜限价 <b>${p.price}</b>（填卖一价）｜数量 <b>${shares}</b> 份 ≈ ${Math.round(shares * (p.price || 0))} 元</div>` : ''}
+  </div>`;
+}
+
+function openGuide(id, idx){
   const g = GUIDES[id] || {
     title:'这条还没写手册',
     kind:'其他',
@@ -1075,6 +1110,9 @@ function openGuide(id){
   $('dk').textContent = g.kind || '操作';
   $('dtitle').textContent = g.title || '操作说明';
   let h = '';
+  const ps = (typeof DATA !== 'undefined' && DATA && DATA.alerts && idx != null)
+             ? ((DATA.alerts[idx] || {}).params) : null;
+  if(ps && ps.verdict) h += verdictCard(ps);
   h += `<div class="dsec"><div class="lb">为什么会有这条信号（原理）</div><p>${esc(g.why)}</p></div>`;
   if(g.where){
     h += `<div class="dsec"><div class="lb">在哪个界面看（照着找）</div><div class="wherebox">${esc(g.where)}</div></div>`;
@@ -1133,11 +1171,11 @@ function renderAlerts(D, isNew){
   bar.classList.add('show', worst);
   bar.innerHTML =
     `<div class="hd"><span class="dot"></span>${items.length} 条操作信号 · 最严重：${worst==='bad'?'红灯':worst==='warn'?'黄灯':'提示'}</div>`
-    + items.map((a,i)=>`<div class="it" data-g="${esc(a.id)}" onclick="openGuide('${esc(a.id)}')" title="点击看原理和步骤">
+    + items.map((a,i)=>`<div class="it" data-g="${esc(a.id)}" onclick="openGuide('${esc(a.id)}',${i})" title="点击看原理和步骤">
         <span class="lv ${a.level}">${LVTXT[a.level]}</span>
         <span>${esc(a.text)}</span><span class="act">→ ${esc(a.action)}</span>
         <span class="go">怎么做</span></div>`).join('')
-    + `<div class="hintline">点任意一条 → 右边滑出「原理 + 分步操作 + 验证方法 + 常见坑」。看完按 Esc 或点空白处关闭。</div>`;
+    + `<div class="hintline">点任意一条 → 右边滑出「今天这一只买不买 + 在哪个界面看 + 下单怎么填 + 举例 + 常见坑」。看完按 Esc 或点空白处关闭。</div>`;
 
   // 新告警：闪烁 + 声音 + 标题
   const ids = items.map(a=>a.id);
