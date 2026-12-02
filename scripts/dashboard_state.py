@@ -158,19 +158,37 @@ _CROSS_BORDER = ("纳指", "纳斯达克", "标普", "恒生", "中概", "日经
                  "亚太", "海外", "全球", "美国", "港股", "香港", "东南亚", "印度", "越南")
 
 
+def prev_trade_day(today):
+    """上一个交易日（跳过周末）。today 为 'YYYY-MM-DD'，返回同格式字符串。"""
+    import datetime as _dt
+    d = _dt.date.fromisoformat(today)
+    d -= _dt.timedelta(days=1)
+    while d.weekday() >= 5:          # 5=周六 6=周日
+        d -= _dt.timedelta(days=1)
+    return d.isoformat()
+
+
 def etf_verdict(r, today):
     """对一只折价 ETF 给出「今天买不买」的结论，口径与 action_guide 的 etf_disc 手册一致。
 
-    返回 dict：ok(bool) / tag('可以买'|'不买') / reason(一句话) / shares(可买份数)
+    净值口径说明：ETF 的当日净值要收盘后当晚才公布，盘中拿不到「今天的净值」。
+    所以判定用「上一交易日」为界：
+      nav_date == 今天         → 盘后拿到的最新净值，可用于复盘
+      nav_date == 上一交易日   → 正常，但下单前必须用券商 App 的 IOPV 复核
+      更旧                     → 数据过期，折价率不可信，不买
+
+    返回 dict：ok / tag / reason / shares / stale(bool)
     """
     name = str(r.get("name") or "")
     price = r.get("price") or 0
     p = r.get("premium")
     amount = r.get("amount") or 0
     navd = str(r.get("nav_date") or "")[:10]
-    if navd and navd != today:
-        return {"ok": False, "tag": "不买",
-                "reason": "净值日是 %s，不是今天——隔夜净值算出来的折价是假的" % navd, "shares": 0}
+    prev = prev_trade_day(today)
+    if navd and navd < prev:
+        return {"ok": False, "tag": "不买", "stale": True,
+                "reason": "净值日停在 %s，已经过期（应该是 %s）——用旧净值算的折价是假的，等数据刷新" % (navd, prev),
+                "shares": 0}
     if p is not None and abs(p) > 4:
         return {"ok": False, "tag": "不买",
                 "reason": "折价 %.2f%% 超过 4%%，默认是净值没更新，直接跳过" % abs(p), "shares": 0}
@@ -184,8 +202,10 @@ def etf_verdict(r, today):
     if shares < 100:
         return {"ok": False, "tag": "不买",
                 "reason": "1 万买不到 1 手（100 份），单价太高", "shares": 0}
+    tip = "；下单前用券商 App 的 IOPV 复核一次" if navd == prev else ""
     return {"ok": True, "tag": "可以买",
-            "reason": "折价 %.2f%%，买 %d 份约 %.0f 元" % (abs(p), shares, shares * price),
+            "reason": "折价 %.2f%%（净值日 %s），买 %d 份约 %.0f 元%s"
+                      % (abs(p), navd or "—", shares, shares * price, tip),
             "shares": shares}
 
 
