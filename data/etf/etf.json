@@ -1,57 +1,57 @@
 {
- "date": "20261229",
+ "date": "20261230",
  "count": 19,
  "with_nav": 19,
  "discount": [
   {
-   "code": "513050",
-   "name": "中概互联网ETF易方达",
-   "market": "1",
-   "price": 0.87,
-   "nav": 0.8936,
-   "nav_date": "2026-12-25",
-   "premium": -2.64,
-   "amount": 1177285693.0
-  },
-  {
    "code": "160632",
    "name": "酒LOF",
    "market": "0",
-   "price": 0.291,
-   "nav": 0.2931,
-   "nav_date": "2026-12-28",
-   "premium": -0.72,
-   "amount": 2969921.11
+   "price": 0.293,
+   "nav": 0.2953,
+   "nav_date": "2026-12-29",
+   "premium": -0.78,
+   "amount": 1425508.487
   },
   {
    "code": "162411",
    "name": "华宝油气LOF",
    "market": "0",
-   "price": 0.859,
-   "nav": 0.8636,
-   "nav_date": "2026-12-25",
-   "premium": -0.53,
-   "amount": 24655576.038
+   "price": 0.856,
+   "nav": 0.8612,
+   "nav_date": "2026-12-28",
+   "premium": -0.6,
+   "amount": 19589723.813
+  },
+  {
+   "code": "513050",
+   "name": "中概互联网ETF易方达",
+   "market": "1",
+   "price": 0.868,
+   "nav": 0.8728,
+   "nav_date": "2026-12-28",
+   "premium": -0.55,
+   "amount": 1245166301.0
   },
   {
    "code": "161725",
    "name": "白酒基金LOF",
    "market": "0",
-   "price": 0.614,
-   "nav": 0.6156,
-   "nav_date": "2026-12-28",
-   "premium": -0.26,
-   "amount": 22306128.123
+   "price": 0.617,
+   "nav": 0.6195,
+   "nav_date": "2026-12-29",
+   "premium": -0.4,
+   "amount": 16353465.448
   },
   {
-   "code": "510050",
-   "name": "上证50ETF华夏",
+   "code": "501018",
+   "name": "南方原油LOF",
    "market": "1",
-   "price": 2.817,
-   "nav": 2.8241,
+   "price": 1.898,
+   "nav": 1.9051,
    "nav_date": "2026-12-28",
-   "premium": -0.25,
-   "amount": 1319730342.0
+   "premium": -0.37,
+   "amount": 127420054.0
   }
  ],
  "premium": [
@@ -59,51 +59,51 @@
    "code": "513100",
    "name": "纳指ETF国泰",
    "market": "1",
-   "price": 2.208,
-   "nav": 1.8681,
-   "nav_date": "2026-12-25",
-   "premium": 18.19,
-   "amount": 296047190.0
+   "price": 2.225,
+   "nav": 1.863,
+   "nav_date": "2026-12-28",
+   "premium": 19.43,
+   "amount": 244195115.0
   },
   {
    "code": "513500",
    "name": "标普500ETF博时",
    "market": "1",
-   "price": 2.578,
-   "nav": 2.3543,
-   "nav_date": "2026-12-25",
-   "premium": 9.5,
-   "amount": 196148572.0
-  },
-  {
-   "code": "159915",
-   "name": "创业板ETF易方达",
-   "market": "0",
-   "price": 2.214,
-   "nav": 2.2099,
+   "price": 2.6,
+   "nav": 2.351,
    "nav_date": "2026-12-28",
-   "premium": 0.19,
-   "amount": 12194634865.661
+   "premium": 10.59,
+   "amount": 270583725.0
   },
   {
-   "code": "501018",
-   "name": "南方原油LOF",
+   "code": "512480",
+   "name": "半导体ETF国联安",
    "market": "1",
-   "price": 1.906,
-   "nav": 1.9036,
-   "nav_date": "2026-12-25",
-   "premium": 0.13,
-   "amount": 156759558.0
+   "price": 0.725,
+   "nav": 0.7235,
+   "nav_date": "2026-12-29",
+   "premium": 0.21,
+   "amount": 720062082.0
   },
   {
-   "code": "518880",
-   "name": "黄金ETF华安",
+   "code": "588000",
+   "name": "科创50ETF华夏",
    "market": "1",
-   "price": 7.372,
-   "nav": 7.3668,
-   "nav_date": "2026-12-28",
-   "premium": 0.07,
-   "amount": 2570893839.0
+   "price": 1.289,
+   "nav": 1.2882,
+   "nav_date": "2026-12-29",
+   "premium": 0.06,
+   "amount": 6431148059.0
+  },
+  {
+   "code": "510500",
+   "name": "中证500ETF南方",
+   "market": "1",
+   "price": 6.36,
+   "nav": 6.3577,
+   "nav_date": "2026-12-29",
+   "premium": 0.04,
+   "amount": 1502764636.0
   }
  ],
  "rows": [
@@ -111,191 +111,191 @@
    "code": "510050",
    "name": "上证50ETF华夏",
    "market": "1",
-   "price": 2.817,
-   "nav": 2.8241,
-   "nav_date": "2026-12-28",
-   "premium": -0.25,
-   "amount": 1319730342.0
+   "price": 2.833,
+   "nav": 2.8321,
+   "nav_date": "2026-12-29",
+   "premium": 0.03,
+   "amount": 1344094541.0
   },
   {
    "code": "510300",
    "name": "沪深300ETF华泰柏瑞",
    "market": "1",
-   "price": 3.971,
-   "nav": 3.9771,
-   "nav_date": "2026-12-28",
-   "premium": -0.15,
-   "amount": 2849869111.0
+   "price": 3.988,
+   "nav": 3.9895,
+   "nav_date": "2026-12-29",
+   "premium": -0.04,
+   "amount": 4107223434.0
   },
   {
    "code": "510500",
    "name": "中证500ETF南方",
    "market": "1",
-   "price": 6.355,
-   "nav": 6.3539,
-   "nav_date": "2026-12-28",
-   "premium": 0.02,
-   "amount": 1283979926.0
+   "price": 6.36,
+   "nav": 6.3577,
+   "nav_date": "2026-12-29",
+   "premium": 0.04,
+   "amount": 1502764636.0
   },
   {
    "code": "512100",
    "name": "中证1000ETF南方",
    "market": "1",
-   "price": 2.403,
-   "nav": 2.4063,
-   "nav_date": "2026-12-28",
-   "premium": -0.14,
-   "amount": 1746466149.0
+   "price": 2.421,
+   "nav": 2.4209,
+   "nav_date": "2026-12-29",
+   "premium": 0.0,
+   "amount": 2436999718.0
   },
   {
    "code": "588000",
    "name": "科创50ETF华夏",
    "market": "1",
-   "price": 1.282,
-   "nav": 1.2837,
-   "nav_date": "2026-12-28",
-   "premium": -0.13,
-   "amount": 6165397269.0
+   "price": 1.289,
+   "nav": 1.2882,
+   "nav_date": "2026-12-29",
+   "premium": 0.06,
+   "amount": 6431148059.0
   },
   {
    "code": "159915",
    "name": "创业板ETF易方达",
    "market": "0",
-   "price": 2.214,
-   "nav": 2.2099,
-   "nav_date": "2026-12-28",
-   "premium": 0.19,
-   "amount": 12194634865.661
+   "price": 2.215,
+   "nav": 2.215,
+   "nav_date": "2026-12-29",
+   "premium": 0.0,
+   "amount": 6921229468.043
   },
   {
    "code": "159949",
    "name": "创业板50ETF华安",
    "market": "0",
-   "price": 0.96,
-   "nav": 0.9605,
-   "nav_date": "2026-12-28",
-   "premium": -0.05,
-   "amount": 1360704258.47
+   "price": 0.963,
+   "nav": 0.9629,
+   "nav_date": "2026-12-29",
+   "premium": 0.01,
+   "amount": 1361405372.787
   },
   {
    "code": "512880",
    "name": "证券ETF国泰",
    "market": "1",
-   "price": 0.96,
-   "nav": 0.9595,
-   "nav_date": "2026-12-28",
-   "premium": 0.05,
-   "amount": 851708108.0
+   "price": 0.959,
+   "nav": 0.9597,
+   "nav_date": "2026-12-29",
+   "premium": -0.07,
+   "amount": 808295324.0
   },
   {
    "code": "512690",
    "name": "酒ETF鹏华",
    "market": "1",
-   "price": 0.467,
-   "nav": 0.4674,
-   "nav_date": "2026-12-28",
-   "premium": -0.09,
-   "amount": 412959457.0
+   "price": 0.471,
+   "nav": 0.471,
+   "nav_date": "2026-12-29",
+   "premium": 0.0,
+   "amount": 377018066.0
   },
   {
    "code": "512660",
    "name": "军工ETF国泰",
    "market": "1",
-   "price": 0.941,
-   "nav": 0.9407,
-   "nav_date": "2026-12-28",
-   "premium": 0.03,
-   "amount": 335907873.0
+   "price": 0.95,
+   "nav": 0.9502,
+   "nav_date": "2026-12-29",
+   "premium": -0.02,
+   "amount": 176798303.0
   },
   {
    "code": "512480",
    "name": "半导体ETF国联安",
    "market": "1",
-   "price": 0.718,
-   "nav": 0.7183,
-   "nav_date": "2026-12-28",
-   "premium": -0.04,
-   "amount": 732625184.0
+   "price": 0.725,
+   "nav": 0.7235,
+   "nav_date": "2026-12-29",
+   "premium": 0.21,
+   "amount": 720062082.0
   },
   {
    "code": "513050",
    "name": "中概互联网ETF易方达",
    "market": "1",
-   "price": 0.87,
-   "nav": 0.8936,
-   "nav_date": "2026-12-25",
-   "premium": -2.64,
-   "amount": 1177285693.0
+   "price": 0.868,
+   "nav": 0.8728,
+   "nav_date": "2026-12-28",
+   "premium": -0.55,
+   "amount": 1245166301.0
   },
   {
    "code": "513100",
    "name": "纳指ETF国泰",
    "market": "1",
-   "price": 2.208,
-   "nav": 1.8681,
-   "nav_date": "2026-12-25",
-   "premium": 18.19,
-   "amount": 296047190.0
+   "price": 2.225,
+   "nav": 1.863,
+   "nav_date": "2026-12-28",
+   "premium": 19.43,
+   "amount": 244195115.0
   },
   {
    "code": "513500",
    "name": "标普500ETF博时",
    "market": "1",
-   "price": 2.578,
-   "nav": 2.3543,
-   "nav_date": "2026-12-25",
-   "premium": 9.5,
-   "amount": 196148572.0
+   "price": 2.6,
+   "nav": 2.351,
+   "nav_date": "2026-12-28",
+   "premium": 10.59,
+   "amount": 270583725.0
   },
   {
    "code": "518880",
    "name": "黄金ETF华安",
    "market": "1",
-   "price": 7.372,
-   "nav": 7.3668,
-   "nav_date": "2026-12-28",
-   "premium": 0.07,
-   "amount": 2570893839.0
+   "price": 7.386,
+   "nav": 7.3946,
+   "nav_date": "2026-12-29",
+   "premium": -0.12,
+   "amount": 2627638725.0
   },
   {
    "code": "161725",
    "name": "白酒基金LOF",
    "market": "0",
-   "price": 0.614,
-   "nav": 0.6156,
-   "nav_date": "2026-12-28",
-   "premium": -0.26,
-   "amount": 22306128.123
+   "price": 0.617,
+   "nav": 0.6195,
+   "nav_date": "2026-12-29",
+   "premium": -0.4,
+   "amount": 16353465.448
   },
   {
    "code": "160632",
    "name": "酒LOF",
    "market": "0",
-   "price": 0.291,
-   "nav": 0.2931,
-   "nav_date": "2026-12-28",
-   "premium": -0.72,
-   "amount": 2969921.11
+   "price": 0.293,
+   "nav": 0.2953,
+   "nav_date": "2026-12-29",
+   "premium": -0.78,
+   "amount": 1425508.487
   },
   {
    "code": "501018",
    "name": "南方原油LOF",
    "market": "1",
-   "price": 1.906,
-   "nav": 1.9036,
-   "nav_date": "2026-12-25",
-   "premium": 0.13,
-   "amount": 156759558.0
+   "price": 1.898,
+   "nav": 1.9051,
+   "nav_date": "2026-12-28",
+   "premium": -0.37,
+   "amount": 127420054.0
   },
   {
    "code": "162411",
    "name": "华宝油气LOF",
    "market": "0",
-   "price": 0.859,
-   "nav": 0.8636,
-   "nav_date": "2026-12-25",
-   "premium": -0.53,
-   "amount": 24655576.038
+   "price": 0.856,
+   "nav": 0.8612,
+   "nav_date": "2026-12-28",
+   "premium": -0.6,
+   "amount": 19589723.813
   }
  ]
 }
